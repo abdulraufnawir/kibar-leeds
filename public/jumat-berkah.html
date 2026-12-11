@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Jum’at Berkah · KIBAR Leeds</title>
+  <link rel="icon" href="/media/kibar-logo.jpg">
+  <link rel="stylesheet" href="/style.css?v=ticket-photos">
+  <script defer src="/vendor/qr/qrcode.js"></script>
+  <script type="module" src="/jumat-berkah.js?v=ticket-photos"></script>
+</head>
+<body class="event-page">
+  <header class="masthead">
+    <div class="container masthead-inner">
+      <a class="brand" href="/#program">
+        <img src="/media/kibar-logo.jpg" alt="" width="42" height="42">
+        <span>KIBAR <b>Leeds</b></span>
+      </a>
+      <button id="lang" class="language" type="button" aria-label="Switch to English">EN</button>
+    </div>
+  </header>
+  <main class="event-body">
+    <article class="event-ticket" aria-labelledby="event-title">
+      <div class="event-photos">
+        <img class="event-photo-lead" id="event-photo-lead" src="/media/jumat-berkah/community-portrait.webp" alt="Foto bersama warga KIBAR Leeds saat Jum’at Berkah" width="1440" height="810" fetchpriority="high">
+        <img src="/media/jumat-berkah/park-gathering.webp" alt="" decoding="async">
+        <img src="/media/jumat-berkah/woodsley-lunch.webp" alt="" decoding="async">
+        <img src="/media/jumat-berkah/serving-lunch.webp" alt="" decoding="async">
+        <img src="/media/jumat-berkah/sharing-lunch.webp" alt="" decoding="async">
+      </div>
+      <div class="event-cover">
+        <p class="eyebrow gold" data-en="Community gathering">Silaturahmi warga</p>
+        <h1 id="event-title">Jum’at Berkah</h1>
+        <p data-en="Come meet the Indonesian community in Leeds and share a Friday lunch with KIBAR Leeds.">Yuk, bersilaturahmi dengan komunitas Indonesia di Leeds sambil makan siang bersama KIBAR Leeds di hari Jumat.</p>
+        <p class="event-date">
+          <time datetime="2026-12-18T13:00:00+00:00" data-en="Friday 18 December 2026, from 13:00">Jumat, 18 Desember 2026, pukul 13.00</time>
+          <span data-en="until the event ends">s.d. selesai</span><br>
+          Woodsley Terrace Park, Leeds
+        </p>
+      </div>
+      <section class="event-stub" aria-labelledby="heading">
+        <h2 id="heading" tabindex="-1">Daftar acara</h2>
+        <form id="signup" hidden>
+          <label>
+            <span data-en="Your name">Nama kamu</span>
+            <input name="name" required maxlength="100" autocomplete="name">
+          </label>
+          <label class="ticket-guests">
+            <span data-en="Group size, including you">Jumlah peserta, termasuk kamu</span>
+            <input name="guests" type="number" min="1" max="99" value="1" required>
+          </label>
+          <button class="button button-green ticket-submit" id="save" type="submit">Daftar</button>
+        </form>
+        <div id="dashboard" hidden>
+          <strong id="status" class="ticket-status"></strong>
+          <dl class="ticket-summary">
+            <div>
+              <dt data-en="Registered under">Nama pendaftar</dt>
+              <dd id="guest-name"></dd>
+            </div>
+            <div>
+              <dt data-en="Group size">Jumlah peserta</dt>
+              <dd id="summary"></dd>
+            </div>
+          </dl>
+          <div class="button-row">
+            <button id="check" class="button button-green" type="button" data-en="I’m at the event">Saya sudah di lokasi</button>
+            <button id="edit" class="button button-outline" type="button" data-en="Edit registration">Ubah pendaftaran</button>
+          </div>
+          <details>
+            <summary data-en="Manage registration">Kelola pendaftaran</summary>
+            <p data-en="Bookmark this private link to open your registration on another device. Anyone with it can manage your booking.">Simpan tautan pribadi ini untuk membuka pendaftaran di perangkat lain. Pemegang tautan bisa mengelola pendaftaran kamu.</p>
+            <a id="ticket" class="text-link" data-en="My private registration link">Tautan pribadi saya</a>
+            <p><button id="cancel" class="button button-outline" type="button" data-en="Cancel registration">Batalkan pendaftaran</button></p>
+          </details>
+        </div>
+        <output id="feedback" role="status"></output>
+      </section>
+    </article>
+    <details class="venue-checkin">
+      <summary data-en="Venue check-in QR">QR kehadiran di lokasi</summary>
+      <p data-en="Scan at the venue to confirm attendance. Walk-ins can enter their name and group size.">Pindai di lokasi untuk mengisi kehadiran. Peserta yang datang langsung dapat mengisi nama dan jumlah peserta.</p>
+      <div id="qr"></div>
+      <a href="?checkin=1" class="text-link" data-en="Open check-in">Buka daftar hadir</a>
+    </details>
+  </main>
+</body>
+</html>

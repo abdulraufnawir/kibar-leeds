@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10221d">
+  <meta name="description" content="KIBAR Leeds, komunitas Muslim Indonesia di Leeds. Kenali komunitas, dengarkan Suara KIBAR, dan cari tempat salat di Yorkshire.">
+  <title>KIBAR Leeds — Di Leeds, kita tetap dekat</title>
+  <link rel="icon" href="/media/kibar-logo.jpg">
+  <link rel="preload" href="/media/leeds.webp" as="image">
+  <link rel="stylesheet" href="/media/leaflet.css">
+  <link rel="stylesheet" href="/vendor/scroll-craft/scrollcraft.css">
+  <link rel="stylesheet" href="/style.css?v=program-kibar">
+  <script defer src="/media/leaflet.js"></script>
+  <script defer src="/vendor/scroll-craft/scrollcraft.js"></script>
+  <script type="module" src="/app.js?v=scroll-craft"></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-en="Skip to content">Lewati ke isi</a>
+  <header class="masthead">
+    <div class="container masthead-inner">
+      <a class="brand" href="#" aria-label="KIBAR Leeds">
+        <img src="/media/kibar-logo.jpg" width="47" height="47" alt="">
+        <span>KIBAR <b>Leeds</b></span>
+      </a>
+      <nav id="navigation" aria-label="Navigasi utama">
+        <a href="#komunitas" data-en="Community">Komunitas</a>
+        <a href="#suara">Suara KIBAR</a>
+        <a href="#jadwal" data-en="Prayer times">Jadwal Salat</a>
+        <a href="#tempat" data-en="Find a prayer space">Cari Tempat Salat</a>
+      </nav>
+      <div class="nav-actions">
+        <button id="language" type="button" class="language" aria-label="Switch to English" lang="en">EN</button>
+        <a class="button button-gold join-nav" href="#gabung"><span data-en="Join KIBAR">Gabung KIBAR</span><span class="out-arrow" aria-hidden="true"></span></a>
+        <button class="menu-toggle" id="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="headline" data-sc-act="flow">
+      <img class="hero-image" src="/media/leeds.webp" width="1672" height="941" fetchpriority="high" alt="" data-sc-parallax="-0.64">
+      <div class="hero-reflection" aria-hidden="true" data-sc-parallax="0.3"></div>
+      <div class="hero-mist" aria-hidden="true" data-sc-parallax="0.78"></div>
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow gold"><span class="line"></span> Leeds, West Yorkshire</p>
+          <h1 id="headline"><span data-en="Here in Leeds,">Di Leeds,</span><br><em data-en="we stay close.">kita tetap dekat.</em></h1>
+          <p class="hero-description" data-en="An Indonesian Muslim community in Leeds. A place to share, learn, and feel a little closer to home.">Komunitas Muslim Indonesia di Leeds. Tempat berbagi, belajar, dan merawat silaturahmi.</p>
+          <div class="button-row">
+            <a class="button button-gold" href="#gabung"><span data-en="Join the community">Gabung Komunitas</span><span class="out-arrow" aria-hidden="true"></span></a>
+            <a class="button button-glass" href="#jadwal"><span data-en="Prayer times">Jadwal Salat</span><span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+        <a class="hero-footer" href="#komunitas"><span class="scroll-line"></span><span data-en="Meet KIBAR Leeds">Kenali KIBAR Leeds</span><span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+
+    <section id="jadwal" class="prayers" aria-labelledby="prayers-title">
+      <div class="container">
+        <div class="prayer-header">
+          <div><p class="eyebrow" data-en="Leeds Grand Mosque">Leeds Grand Mosque</p><h2 id="prayers-title" data-en="Today’s prayer times">Jadwal Salat Hari Ini</h2></div>
+          <a class="text-link" href="https://leedsgrandmosque.com/prayer-times/" target="_blank" rel="noopener"><span data-en="Full timetable">Jadwal lengkap</span><span class="out-arrow" aria-hidden="true"></span></a>
+        </div>
+        <p id="prayer-date" class="prayer-date"></p>
+        <div id="prayer-times" class="prayer-times" aria-live="polite" aria-busy="true">
+          <p class="state" data-en="Loading Leeds Grand Mosque timetable…">Memuat jadwal Leeds Grand Mosque…</p>
+        </div>
+        <div id="prayer-extras" class="prayer-extras"></div>
+      </div>
+    </section>
+
+    <section id="komunitas" class="section community">
+      <div class="container community-grid">
+        <figure class="community-photo"><img src="/media/community.webp" width="1200" height="675" loading="lazy" alt=""><figcaption data-en="Illustration">Ilustrasi</figcaption></figure>
+        <div class="community-copy">
+          <p class="eyebrow" data-sc-in><span class="line"></span><span data-en="The community">Komunitas Kami</span></p>
+          <h2><span data-en="Far from home.">Jauh dari rumah.</span><br><em data-en="Close to each other.">Dekat satu sama lain.</em></h2>
+          <p data-en="KIBAR Leeds brings Indonesian Muslims in Leeds together to learn, build friendships and serve others. Our aim is to create an inclusive, family-friendly space guided by Islamic values and mercy for all.">KIBAR Leeds menjadi ruang bagi Muslim Indonesia di Leeds untuk belajar, mempererat ukhuwah, dan melayani sesama. Kami ingin membangun komunitas yang inklusif, ramah keluarga, dan berlandaskan nilai rahmatan lil ’alamin.</p>
+          <a class="text-link community-program-link" href="#program"><span data-en="Explore our programmes">Kenali program KIBAR</span><span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section id="program" class="section programmes" aria-labelledby="programmes-title">
+      <div class="container">
+        <div class="programmes-heading">
+          <div>
+            <h2 id="programmes-title" data-en="KIBAR programmes">Program KIBAR</h2>
+            <p data-en="Qur’an education, Islamic learning and practical support for the community.">Pendidikan Al-Qur’an, kajian Islam, dan kegiatan sosial untuk warga.</p>
+          </div>
+          <a class="text-link" href="https://www.instagram.com/kibar.leeds/" target="_blank" rel="noopener"><span data-en="Activity updates on Instagram">Kabar kegiatan di Instagram</span><span class="out-arrow" aria-hidden="true"></span></a>
+        </div>
+        <div class="programme-grid" data-sc-in data-sc-stagger="65">
+          <article>
+            <h3 data-en="Qur’an Education">Pendidikan Al-Qur’an</h3>
+            <p data-en="Qur’an classes for children, plus tahsin (recitation practice) and tadarus (reading together) for adults.">Pendidikan Al-Qur’an untuk anak serta tahsin dan tadarus bersama untuk dewasa.</p>
+          </article>
+          <article>
+            <h3 data-en="Islamic Learning & Community Development">Kajian dan Pembinaan Warga</h3>
+            <p data-en="Regular pengajian, themed talks and special events to explore Islamic teachings, history and heritage.">Pengajian rutin, kajian tematik, dan acara khusus untuk mendalami ajaran, sejarah, dan khazanah Islam.</p>
+          </article>
+          <article>
+            <h3 data-en="Community Support & Service">Sosial dan Pelayanan</h3>
+            <p data-en="Ramadan support, Jum’at Berkah community lunches, and other ways to give and help with community activities.">Bantuan sosial saat Ramadan, makan siang bersama di Jum’at Berkah, serta kegiatan berbagi dan dukungan untuk acara warga.</p>
+          </article>
+        </div>
+        <article class="event-feature">
+          <div>
+            <p class="eyebrow" data-en="Upcoming event">Kegiatan mendatang</p>
+            <h3>Jum’at Berkah</h3>
+            <p data-en="A Friday lunch with the Indonesian community in Leeds.">Makan siang bersama komunitas Indonesia di Leeds.</p>
+            <p>
+              <time datetime="2026-12-18T13:00:00+00:00" data-en="Friday 18 December 2026, from 13:00">Jumat, 18 Desember 2026, pukul 13.00</time>
+              <span data-en="until the event ends">s.d. selesai</span><br>
+              Woodsley Terrace Park, Leeds
+            </p>
+          </div>
+          <a class="button button-green" href="/jumat-berkah.html"><span data-en="Event &amp; my registration">Acara &amp; pendaftaran saya</span> →</a>
+        </article>
+        <details class="organisation">
+          <summary data-en="How KIBAR Leeds is organised">Struktur KIBAR Leeds</summary>
+          <p data-en="The chair oversees fundraising and safeguarding. Two deputy chairs coordinate the Programme and Support teams.">Ketua Umum membawahi penggalangan dana dan safeguarding (perlindungan warga). Ketua 1 mengoordinasikan bidang Support, dan Ketua 2 mengoordinasikan bidang Program.</p>
+          <dl class="organisation-teams">
+            <div>
+              <dt data-en="Programme">Program</dt>
+              <dd data-en="Three departments work directly with the community: Qur’an Education, Islamic Learning & Community Development, and Community Support & Service.">Tiga departemen melayani warga secara langsung: Pendidikan Al-Qur’an, Kajian dan Pembinaan Warga, serta Sosial dan Pelayanan.</dd>
+            </div>
+            <div>
+              <dt data-en="Support">Support</dt>
+              <dd data-en="Media & Communications shares community news. Data & Information looks after the website and digital information. Community Engagement & Secretariat supports volunteers, administration and finances.">Media dan Komunikasi menyampaikan kabar kegiatan. Pusat Data dan Informasi mengelola website dan informasi digital. Pemberdayaan Jamaah dan Kesekretariatan mendukung relawan, administrasi, dan keuangan.</dd>
+            </div>
+          </dl>
+        </details>
+      </div>
+    </section>
+
+    <section id="suara" class="section voices" data-sc-act="flow">
+      <img class="voices-image" src="/media/yorkshire.webp" width="1536" height="1024" loading="lazy" alt="" data-sc-parallax="0.54">
+      <div class="container voices-content">
+        <div>
+          <p class="eyebrow gold"><span class="line"></span> Suara KIBAR</p>
+          <h2><span data-en="What makes Leeds">Apa yang bikin Leeds</span><br><em data-en="feel like home?">terasa seperti rumah?</em></h2>
+        </div>
+        <div class="voice-card">
+          <div class="wave" aria-hidden="true"><span class="wave-ink" data-sc-reveal="left" data-sc-reveal-at="0.16 0.52"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+          <h3 data-en="Share your story">Ceritakan kisahmu</h3>
+          <p data-en="Send a short voice note to KIBAR Leeds. We’ll ask before sharing your story and include a transcript with every recording.">Kirim pesan suara singkat kepada KIBAR Leeds. Kami akan meminta izin sebelum membagikan ceritamu dan menyertakan transkrip di setiap rekaman.</p>
+          <a class="text-link" href="https://ig.me/m/kibar.leeds" target="_blank" rel="noopener"><span data-en="Message KIBAR Leeds">Kirim pesan ke KIBAR Leeds</span><span class="out-arrow" aria-hidden="true"></span></a>
+        </div>
+      </div>
+    </section>
+
+    <section id="tempat" class="section directory">
+      <div class="container">
+        <div class="directory-heading">
+          <div><p class="eyebrow"><span class="line"></span> Leeds &amp; Yorkshire</p><h2 data-en="Find a prayer space">Cari Tempat Salat</h2><p data-en="Find mosques, prayer rooms, and multifaith spaces in Leeds and across Yorkshire.">Temukan masjid, ruang salat, dan ruang lintas iman di Leeds dan sekitarnya.</p></div>
+          <button class="button button-outline" id="open-suggestion" type="button"><span data-en="Suggest a place">Usulkan tempat</span><span aria-hidden="true">＋</span></button>
+        </div>
+        <div class="directory-controls">
+          <div class="filters" id="filters" aria-label="Filter">
+            <button type="button" data-filter="all" aria-pressed="true" data-en="All">Semua</button>
+            <button type="button" data-filter="mosque" aria-pressed="false" data-en="Mosques">Masjid</button>
+            <button type="button" data-filter="prayer" aria-pressed="false" data-en="Prayer rooms">Ruang salat</button>
+            <button type="button" data-filter="quiet" aria-pressed="false" data-en="Quiet & multifaith">Ruang tenang &amp; lintas iman</button>
+          </div>
+          <label class="search"><span class="sr-only" data-en="Search places or cities">Cari tempat atau kota</span>
+            <span aria-hidden="true">⌕</span><input id="place-search" type="search" placeholder="Cari tempat atau kota" data-placeholder-en="Search places or cities">
+          </label>
+        </div>
+        <div class="directory-layout">
+          <div id="place-list" class="place-list" aria-live="polite"></div>
+          <div id="map" class="map" role="region" aria-label="Peta tempat salat"></div>
+        </div>
+        <p class="source-note" data-en="Pin locations are approximate. Check the venue’s website for access and opening hours before travelling.">Titik di peta adalah perkiraan. Cek situs pengelola untuk aturan akses dan jam buka sebelum berangkat.</p>
+      </div>
+    </section>
+
+    <section id="gabung" class="section join">
+      <div class="container join-grid">
+        <div class="join-copy">
+          <p class="eyebrow gold"><span class="line"></span><span data-en="Join the community">Gabung Komunitas</span></p>
+          <h2><span data-en="See you">Sampai jumpa</span><br><em data-en="in Leeds.">di Leeds.</em></h2>
+          <p data-en="New to Leeds or looking for a familiar face? Get in touch with KIBAR Leeds and find out how to join our WhatsApp group.">Baru di Leeds atau ingin kenal teman baru? Hubungi KIBAR Leeds dan cari tahu cara bergabung dengan grup WhatsApp kami.</p>
+          <a class="text-link" href="https://www.instagram.com/kibar.leeds/" target="_blank" rel="noopener">@kibar.leeds <span class="out-arrow" aria-hidden="true"></span></a>
+        </div>
+        <div class="form-card">
+          <h3 data-en="Join the WhatsApp group">Gabung Grup WhatsApp</h3>
+          <p data-en="Prepare a request to send to the KIBAR Leeds admins.">Siapkan permintaan untuk dikirim ke admin KIBAR Leeds.</p>
+          <form id="join-form">
+            <label><span data-en="Name">Nama</span><input name="name" autocomplete="name" required maxlength="100"></label>
+            <label><span data-en="WhatsApp number">Nomor WhatsApp</span><input name="phone" type="tel" autocomplete="tel" required maxlength="25" placeholder="+44 …" aria-describedby="phone-hint"><small id="phone-hint" data-en="Include your country code, for example +44 or +62.">Sertakan kode negara, misalnya +44 atau +62.</small></label>
+            <label><span data-en="Short introduction (optional)">Perkenalan singkat (opsional)</span><textarea name="intro" rows="3" maxlength="500"></textarea></label>
+            <p class="form-note" data-en="Your details stay in this form until you choose to send the message to KIBAR Leeds.">Data tetap berada di formulir ini sampai kamu memilih mengirim pesan ke KIBAR Leeds.</p>
+            <button class="button button-green" type="submit"><span data-en="Prepare request">Siapkan permintaan</span><span class="out-arrow" aria-hidden="true"></span></button>
+          </form>
+          <div id="join-result" class="form-result" hidden></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <a class="brand" href="#" aria-label="KIBAR Leeds"><img src="/media/kibar-logo.jpg" width="42" height="42" alt=""><span>KIBAR <b>Leeds</b></span></a>
+      <p data-en="Indonesian Muslim community in Leeds">Komunitas Muslim Indonesia di Leeds</p>
+      <a href="https://www.instagram.com/kibar.leeds/" target="_blank" rel="noopener">Instagram <span class="out-arrow" aria-hidden="true"></span></a>
+    </div>
+  </footer>
+
+  <dialog id="suggestion" aria-labelledby="suggestion-title">
+    <div class="dialog-heading"><h3 id="suggestion-title" data-en="Suggest a prayer space">Usulkan Tempat Salat</h3><button type="button" id="close-suggestion" aria-label="Tutup" data-aria-en="Close">×</button></div>
+    <form id="suggestion-form">
+      <label><span data-en="Venue name">Nama tempat</span><input name="venue" required maxlength="100"></label>
+      <label><span data-en="Address or city">Alamat atau kota</span><input name="location" required maxlength="160"></label>
+      <label><span data-en="Access details or official link (optional)">Info akses atau tautan resmi (opsional)</span><textarea name="details" rows="3" maxlength="500"></textarea></label>
+      <button class="button button-green" type="submit"><span data-en="Prepare suggestion">Siapkan usulan</span><span class="out-arrow" aria-hidden="true"></span></button>
+    </form>
+    <div id="suggestion-result" class="form-result" hidden></div>
+  </dialog>
+  <noscript><p class="state">Untuk peta dan formulir, aktifkan JavaScript. <a href="https://leedsgrandmosque.com/prayer-times/">Lihat jadwal salat</a> · <a href="https://ig.me/m/kibar.leeds">Hubungi KIBAR Leeds</a></p></noscript>
+</body>
+</html>
