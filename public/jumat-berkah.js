@@ -32,6 +32,10 @@ function render() {
   form.hidden = loading || (!!booking && !editing);
   el('dashboard').hidden = loading || !booking || editing;
   el('save').textContent = editing ? t('Simpan perubahan','Save changes') : atVenue ? t('Catat kehadiran','Check in') : t('Daftar','Register');
+  el('discard').hidden = !editing;
+  el('loading').hidden = !loading;
+  el('less').setAttribute('aria-label', t('Kurangi peserta','Decrease group size'));
+  el('more').setAttribute('aria-label', t('Tambah peserta','Increase group size'));
   if (!booking) return;
   el('guest-name').textContent = booking.name;
   el('summary').textContent = booking.guests;
@@ -43,9 +47,11 @@ async function sync(method, data) {
   const controls = [...document.querySelectorAll('button')];
   controls.forEach(button => button.disabled = true);
   el('feedback').textContent = '';
+  el('retry').hidden = true;
+  el('loading').hidden = !loading;
   try {
     const response = await fetch(endpoint, {
-      method, headers: {Authorization: 'Bearer ' + ticket, 'Content-Type':'application/json'},
+      method, signal: AbortSignal.timeout(12000), headers: {Authorization: 'Bearer ' + ticket, 'Content-Type':'application/json'},
       body: data ? JSON.stringify(data) : undefined,
     });
     if (!response.ok) throw new Error();
@@ -56,9 +62,27 @@ async function sync(method, data) {
     render();
     if (method !== 'GET') el('heading').focus();
   } catch {
-    el('feedback').textContent = t('Gagal menghubungi server. Muat ulang untuk mencoba lagi.', 'Could not reach the server. Reload to try again.');
+    el('loading').hidden = true;
+    el('retry').hidden = !loading;
+    el('feedback').textContent = t('Gagal menghubungi server. Silakan coba lagi.', 'Could not reach the server. Please try again.');
   } finally { controls.forEach(button => button.disabled = false); }
 }
+el('retry').onclick = () => sync('GET');
+el('less').onclick = () => el('guests').stepDown();
+el('more').onclick = () => el('guests').stepUp();
+el('discard').onclick = () => {
+  editing = false;
+  render();
+  el('heading').focus();
+};
+el('copy-ticket').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(ticketURL.href);
+    el('feedback').textContent = t('Tautan pribadi disalin.', 'Private link copied.');
+  } catch {
+    el('feedback').textContent = t('Tekan lama atau klik kanan tautan pribadi untuk menyalinnya.', 'Long press or right-click the private link to copy it.');
+  }
+};
 form.onsubmit = event => {
   event.preventDefault();
   const name = form.elements.name.value.trim();

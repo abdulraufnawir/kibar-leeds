@@ -59,6 +59,10 @@ let map;
 let markers;
 let whatsapp = null;
 const messages = new Map();
+const mapNotice = () => choose(
+  'Peta dasar belum tersedia. Petunjuk arah ada di daftar.',
+  'The basemap is unavailable. Directions are in the list.',
+);
 
 function create(tag, options = {}) {
   const element = document.createElement(tag);
@@ -77,62 +81,101 @@ function formatDate(date, options) {
     .format(new Date(date + 'T12:00:00Z'));
 }
 
+const leedsDay = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit',
+});
+const leedsTime = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit',
+});
+
+function highlightPrayer() {
+  const now = new Date();
+  if (!schedule) return;
+  if (schedule.date !== leedsDay.format(now)) {
+    schedule = undefined;
+    renderPrayerTimes();
+    updatePrayers();
+    return;
+  }
+  const next = schedule.prayers.find(p => p.id !== 'shuruq' && p.adhan > leedsTime.format(now));
+  for (const cell of get('prayer-times').children) {
+    const current = cell.dataset.id === next?.id;
+    cell.classList.toggle('upcoming', current);
+    cell.querySelector('.sr-only').textContent = current ? choose('Berikutnya', 'Next prayer') : '';
+  }
+}
+
 function renderPrayerTimes() {
   const times = get('prayer-times');
   const extras = get('prayer-extras');
-  const date = get('prayer-date');
+  const toggle = get('prayer-toggle');
   times.replaceChildren();
   extras.replaceChildren();
-  date.textContent = '';
+  get('prayer-date').textContent = formatDate(leedsDay.format(new Date()), {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+  });
+  toggle.hidden = !schedule;
+  toggle.title = choose('Waktu iqamah dan Salat Jumat', 'Iqamah and Friday prayers');
+  toggle.setAttribute('aria-label', toggle.title);
   times.setAttribute('aria-busy', String(schedule === undefined));
   if (!schedule) {
-    const message = schedule === undefined
-      ? choose('Memuat jadwal Leeds Grand Mosque…', 'Loading Leeds Grand Mosque timetable…')
-      : choose('Jadwal hari ini belum tersedia di sini.', 'Today’s times are currently unavailable here.');
-    const state = create('p', { className: 'state', text: message });
+    extras.hidden = true;
+    toggle.setAttribute('aria-expanded', 'false');
+    const state = create('p', { className: 'state', text: schedule === undefined
+      ? choose('Memuat jadwal salat…', 'Loading prayer times…')
+      : choose('Jadwal hari ini belum tersedia.', 'Today’s times are unavailable.') });
     if (schedule === null) {
-      state.append(' ', create('a', {
-        className: 'text-link',
-        text: choose('Buka jadwal resmi', 'View the official timetable'),
-        href: timetableUrl,
+      const retry = create('button', { text: choose('Coba lagi', 'Retry') });
+      retry.onclick = () => { schedule = undefined; renderPrayerTimes(); updatePrayers(); };
+      state.append(' ', retry, ' · ', create('a', {
+        text: choose('Jadwal resmi', 'Official timetable'), href: timetableUrl,
       }));
     }
     times.append(state);
     return;
   }
-  date.textContent = formatDate(schedule.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
-    + ' · ' + choose('Waktu Leeds', 'Leeds local time') + ' · ' + choose('Azan & iqamah', 'Adhan & iqamah');
+  const details = create('div', { className: 'iqamah' });
+  details.append(create('strong', { text: 'Iqamah' }));
   for (const prayer of schedule.prayers) {
-    if (prayer.id === 'shuruq') {
-      const sunrise = create('span', { text: fromPair(labels.shuruq) + ' ' });
-      sunrise.append(create('b', { text: prayer.adhan }));
-      extras.append(sunrise);
-      continue;
-    }
+    const name = fromPair(labels[prayer.id]);
     const cell = create('div', { className: 'prayer-cell' });
+    cell.dataset.id = prayer.id;
     const time = create('time', { text: prayer.adhan });
     time.dateTime = prayer.adhan;
-    time.setAttribute('aria-label', 'Adhan ' + prayer.adhan);
-    cell.append(create('strong', { text: fromPair(labels[prayer.id]) }), time,
-      create('small', { text: 'Iqamah ' + (prayer.iqama ?? '—') }));
+    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    icon.setAttribute('aria-hidden', 'true');
+    const use = document.createElementNS(icon.namespaceURI, 'use');
+    use.setAttribute('href', '/media/icons.svg#' + prayer.id);
+    icon.append(use);
+    cell.append(icon, create('span', { className: 'sr-only' }), create('span', { text: name }), time);
     times.append(cell);
+    if (prayer.id !== 'shuruq') {
+      details.append(create('span', { text: name + ' ' + (prayer.iqama ?? '—') }));
+    }
   }
-  if (schedule.jumuah) {
-    const jumuah = schedule.jumuah;
-    const friday = create('span', {
-      text: choose('Salat Jumat', 'Jumu’ah') + ' · '
-        + formatDate(jumuah.date, { weekday: 'short', day: 'numeric', month: 'short' }) + ' ',
-    });
-    friday.append(create('b', { text: jumuah.time + (jumuah.second ? ' / ' + jumuah.second : '') }));
-    extras.append(friday);
+  extras.append(details);
+  const friday = schedule.jumuah;
+  if (friday) {
+    extras.append(create('p', { text: choose('Salat Jumat', 'Jumu’ah') + ' · '
+      + formatDate(friday.date, { day: 'numeric', month: 'short' }) + ' · '
+      + friday.time + (friday.second ? ' / ' + friday.second : '') }));
   }
+  extras.append(create('p', { text: choose('Semua waktu mengikuti waktu lokal Leeds.', 'All times are local to Leeds.') }));
+  highlightPrayer();
 }
+
+get('prayer-toggle').onclick = event => {
+  const extras = get('prayer-extras');
+  extras.hidden = !extras.hidden;
+  event.currentTarget.setAttribute('aria-expanded', String(!extras.hidden));
+};
 
 async function updatePrayers() {
   try {
     const response = await fetch('/api/prayer-times', { signal: AbortSignal.timeout(15000) });
     if (!response.ok) throw new Error('Prayer timetable unavailable');
-    schedule = await response.json();
+    const result = await response.json();
+    schedule = result.date === leedsDay.format(new Date()) ? result : null;
   } catch {
     schedule = null;
   }
@@ -144,7 +187,14 @@ function setActive(place) {
   for (const card of get('place-list').querySelectorAll('.place-card')) {
     card.classList.toggle('is-active', card.dataset.place === place.id);
   }
-  if (map) map.setView(place.point, 13);
+  if (map) {
+    map.setView(place.point, 14);
+    markers.eachLayer(marker => {
+      const match = marker.options.title === place.name;
+      marker.getElement()?.firstChild.classList.toggle('active', match);
+      if (match) marker.openPopup();
+    });
+  }
 }
 
 function placeCard(place) {
@@ -180,14 +230,19 @@ function updateDirectory(resetView = false) {
     [place.name, place.city, place.address, ...place.details].some(value => value.toLocaleLowerCase().includes(query)));
   const list = get('place-list');
   list.replaceChildren(...visible.map(placeCard));
+  if (resetView) list.scrollTop = 0;
   if (!visible.length) {
     list.append(create('p', { className: 'state', text: choose('Tidak ada tempat yang cocok.', 'No matching places.') }));
   }
   if (!map) return;
   markers.clearLayers();
+  const labelledCities = new Set();
   for (const place of visible) {
     const label = create('span', { text: place.type.includes('mosque') ? '◆' : '●' });
     label.className = 'map-marker' + (place.id === activePlace ? ' active' : '');
+    const city = create('span', { className: 'marker-label', text: place.city });
+    if (!labelledCities.has(place.city)) label.append(city);
+    labelledCities.add(place.city);
     const marker = window.L.marker(place.point, {
       title: place.name,
       icon: window.L.divIcon({ html: label, className: '', iconSize: [28, 28], iconAnchor: [14, 14] }),
@@ -195,7 +250,11 @@ function updateDirectory(resetView = false) {
     const popup = create('div');
     popup.append(create('strong', { text: place.name }), create('br'), create('span', { text: place.address }));
     marker.bindPopup(popup).addTo(markers);
-    marker.on('click', () => setActive(place));
+    marker.on('click', () => {
+      setActive(place);
+      const card = list.querySelector('.is-active');
+      list.scrollTop = card.offsetTop - list.offsetTop;
+    });
   }
   if (resetView && visible.length) {
     map.fitBounds(visible.map(place => place.point), { padding: [35, 35], maxZoom: 12, animate: false });
@@ -213,17 +272,20 @@ function initialiseMap() {
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
     maxZoom: 19,
   });
-  const tileStatus = create('p', { className: 'map-status' });
+  const tileStatus = create('p', { className: 'map-status', text: mapNotice() });
   tileStatus.id = 'map-status';
   tileStatus.hidden = true;
   get('map').append(tileStatus);
-  tiles.on('tileerror', () => { tileStatus.hidden = false; });
-  tiles.on('tileload', () => { tileStatus.hidden = true; });
+  tiles.on('load', () => {
+    const available = !!get('map').querySelector('.leaflet-tile-loaded');
+    tileStatus.hidden = available;
+    get('map').classList.toggle('map-offline', !available);
+  });
   tiles.addTo(map);
   markers = leaflet.layerGroup().addTo(map);
 }
 
-function showMessage(panel, message, allowWhatsApp) {
+function showMessage(panel, message, allowWhatsApp, focus = true) {
   messages.set(panel.id, { message, allowWhatsApp });
   const description = create('p', { text: allowWhatsApp && whatsapp
     ? choose('Periksa pesanmu lalu buka WhatsApp untuk mengirimnya ke admin.', 'Review your message, then open WhatsApp to send it to the admins.')
@@ -254,53 +316,132 @@ function showMessage(panel, message, allowWhatsApp) {
   actions.append(copy, open);
   panel.replaceChildren(description, box, actions, status);
   panel.hidden = false;
-  box.focus();
+  if (focus) box.focus();
 }
 
 function applyLanguage() {
   document.documentElement.lang = language;
-  document.title = choose('KIBAR Leeds — Di Leeds, kita tetap dekat', 'KIBAR Leeds — Here in Leeds, we stay close');
-  for (const item of textTranslations) item.element.textContent = item[language];
+  document.title = choose('KIBAR Leeds — Rumah bersama di Leeds', 'KIBAR Leeds — A shared home in Leeds');
+  for (const item of textTranslations) item.element.textContent =
+    item.element.dataset.booked === 'true' ? choose('Tiket saya', 'My ticket') : item[language];
   get('place-search').placeholder = choose('Cari tempat atau kota', get('place-search').dataset.placeholderEn);
-  get('language').textContent = choose('EN', 'ID');
-  get('language').lang = choose('en', 'id');
-  get('language').setAttribute('aria-label', choose('Switch to English', 'Ganti ke Bahasa Indonesia'));
+  get('locale').textContent = language.toUpperCase();
+  get('language').setAttribute('aria-label', choose('Bahasa', 'Language'));
+  get('previous').setAttribute('aria-label', choose('Sebelumnya', 'Previous slide'));
+  get('next').setAttribute('aria-label', choose('Berikutnya', 'Next slide'));
+  for (const option of get('languages').children) option.setAttribute('aria-pressed', String(option.dataset.lang === language));
   get('navigation').setAttribute('aria-label', choose('Navigasi utama', 'Main navigation'));
   get('map').setAttribute('aria-label', choose('Peta tempat salat', 'Map of prayer spaces'));
   const mapStatus = get('map-status');
-  if (mapStatus) mapStatus.textContent = choose(
-    'Peta dasar belum tersedia. Petunjuk arah ada di daftar.',
-    'The basemap is unavailable. Directions are in the list.',
-  );
+  if (mapStatus) mapStatus.textContent = mapNotice();
   get('close-suggestion').setAttribute('aria-label', choose('Tutup', 'Close'));
   renderPrayerTimes();
   updateDirectory();
   for (const [id, { message, allowWhatsApp }] of messages) {
-    if (!get(id).closest('dialog') || get(id).closest('dialog').open) showMessage(get(id), message, allowWhatsApp);
+    if (!get(id).closest('dialog') || get(id).closest('dialog').open) showMessage(get(id), message, allowWhatsApp, false);
   }
 }
 
-get('language').addEventListener('click', () => {
-  language = choose('en', 'id');
-  try { localStorage.setItem('kibar-language', language); } catch {}
-  applyLanguage();
-});
-
+const dropdowns = [...document.querySelectorAll('.dropdown > button')];
 const menu = get('menu');
 function toggleMenu(open) {
   menu.setAttribute('aria-expanded', String(open));
   get('navigation').classList.toggle('is-open', open);
 }
-menu.addEventListener('click', () => toggleMenu(menu.getAttribute('aria-expanded') !== 'true'));
-get('navigation').addEventListener('click', event => {
-  if (event.target.closest('a')) toggleMenu(false);
-});
+function setDropdown(active) {
+  for (const button of dropdowns) {
+    get(button.getAttribute('aria-controls')).hidden = button !== active;
+    button.setAttribute('aria-expanded', String(button === active));
+  }
+}
+for (const button of dropdowns) {
+  button.onclick = () => setDropdown(button.getAttribute('aria-expanded') === 'true' ? null : button);
+}
+get('languages').onclick = event => {
+  const selected = event.target.closest('[data-lang]');
+  if (!selected) return;
+  language = selected.dataset.lang;
+  try { localStorage.setItem('kibar-language', language); } catch {}
+  applyLanguage();
+  setDropdown(null);
+  get('language').focus();
+};
+menu.onclick = () => {
+  const open = menu.getAttribute('aria-expanded') !== 'true';
+  toggleMenu(open);
+  if (open) get('navigation').querySelector('a').focus({ preventScroll: true });
+};
+function dismiss(event) {
+  if (!event.target.closest('.dropdown') || (event.type === 'click' && event.target.closest('a'))) setDropdown(null);
+  if (!event.target.closest('#navigation, #menu') || (event.type === 'click' && event.target.closest('a'))) toggleMenu(false);
+}
+document.addEventListener('click', dismiss);
+document.addEventListener('focusin', dismiss);
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
-    toggleMenu(false);
-    menu.focus();
+  if (event.key !== 'Escape') return;
+  const open = dropdowns.find(button => button.getAttribute('aria-expanded') === 'true');
+  if (open) { setDropdown(null); open.focus(); }
+  else if (menu.getAttribute('aria-expanded') === 'true') { toggleMenu(false); menu.focus(); }
+});
+
+const navLinks = [...get('navigation').querySelectorAll('a')];
+const destinations = [...document.querySelectorAll('main > section[id]')];
+let currentSection;
+function updateNavigation() {
+  let id = destinations.findLast(section => section.getBoundingClientRect().top <= 155)?.id || 'main';
+  if (id === 'program-rutin') id = 'program';
+  if (currentSection === id) return;
+  currentSection = id;
+  for (const link of navLinks) {
+    if (link.hash === '#' + id) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  }
+}
+window.addEventListener('scroll', updateNavigation, { passive: true });
+updateNavigation();
+
+const hero = document.querySelector('.hero');
+const stories = [...hero.querySelectorAll('.story')];
+const pictures = [...hero.querySelectorAll('.scenery img')];
+let scene = 0;
+function changeScene(step) {
+  scene = (scene + step + stories.length) % stories.length;
+  stories.forEach((story, i) => {
+    story.inert = i !== scene;
+    pictures[i].classList.toggle('current', i === scene);
+  });
+  get('scene-count').textContent = '0' + (scene + 1);
+  hero.style.setProperty('--slide', scene);
+}
+get('previous').onclick = () => changeScene(-1);
+get('next').onclick = () => changeScene(1);
+let start;
+hero.addEventListener('touchstart', event => { start = event.touches[0]; }, { passive: true });
+hero.addEventListener('touchend', event => {
+  const end = event.changedTouches[0];
+  const distance = end.clientX - start.clientX;
+  if (Math.abs(distance) > Math.max(60, 2 * Math.abs(end.clientY - start.clientY))) {
+    changeScene(distance > 0 ? -1 : 1);
   }
 });
+
+async function checkRegistration() {
+  try {
+    const ticket = localStorage.getItem('kibar-jumat-berkah-ticket');
+    if (!ticket) return;
+    const response = await fetch('/api/events/jumat-berkah/booking', {
+      headers: { Authorization: 'Bearer ' + ticket },
+    });
+    if (response.ok) {
+      const booked = Boolean(await response.json());
+      for (const item of textTranslations.filter(item => item.element.hasAttribute('data-ticket'))) {
+        item.element.textContent = booked ? choose('Tiket saya', 'My ticket') : item[language];
+        item.element.dataset.booked = String(booked);
+      }
+    }
+  } catch { /* The event page also looks up the ticket when opened. */ }
+}
+window.addEventListener('pageshow', checkRegistration);
 
 get('place-search').addEventListener('input', () => {
   activePlace = null;
@@ -330,6 +471,14 @@ get('suggestion-form').addEventListener('submit', event => {
   showMessage(get('suggestion-result'), message, false);
 });
 
+for (const name of ['join', 'suggestion']) {
+  get(name + '-form').addEventListener('input', () => {
+    const result = get(name + '-result');
+    result.hidden = true;
+    result.replaceChildren();
+    messages.delete(result.id);
+  });
+}
 const joinForm = get('join-form');
 joinForm.elements.phone.addEventListener('input', () => joinForm.elements.phone.setCustomValidity(''));
 joinForm.addEventListener('submit', event => {
@@ -351,9 +500,16 @@ joinForm.addEventListener('submit', event => {
   showMessage(get('join-result'), message, true);
 });
 
-initialiseMap();
 applyLanguage();
-updateDirectory(true);
+const mapObserver = new IntersectionObserver(entries => {
+  if (entries[0].isIntersecting) {
+    mapObserver.disconnect();
+    initialiseMap();
+    updateDirectory(true);
+
+  }
+}, { rootMargin: '600px' });
+mapObserver.observe(get('map'));
 
 const main = get('main');
 const motion = window.ScrollCraft?.mount(main);
@@ -364,8 +520,12 @@ if (motion && 'ResizeObserver' in window) {
 
 updatePrayers();
 setInterval(updatePrayers, 300_000);
+setInterval(highlightPrayer, 30_000);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) highlightPrayer();
+});
 fetch('/api/contact').then(response => response.json()).then(config => {
   whatsapp = config.whatsapp;
   const pending = messages.get('join-result');
-  if (whatsapp && pending) showMessage(get('join-result'), pending.message, true);
+  if (whatsapp && pending) showMessage(get('join-result'), pending.message, true, false);
 }).catch(() => {});

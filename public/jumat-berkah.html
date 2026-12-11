@@ -5,19 +5,22 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <title>Jum’at Berkah · KIBAR Leeds</title>
-  <link rel="icon" href="/media/kibar-logo.jpg">
-  <link rel="stylesheet" href="/style.css?v=ticket-photos">
+  <link rel="icon" href="/media/kibar.svg">
+  <link rel="stylesheet" href="/style.css?v=leeds-3">
   <script defer src="/vendor/qr/qrcode.js"></script>
-  <script type="module" src="/jumat-berkah.js?v=ticket-photos"></script>
+  <script type="module" src="/jumat-berkah.js?v=leeds-3"></script>
 </head>
 <body class="event-page">
   <header class="masthead">
     <div class="container masthead-inner">
-      <a class="brand" href="/#program">
-        <img src="/media/kibar-logo.jpg" alt="" width="42" height="42">
+      <a class="brand" href="/">
+        <img src="/media/kibar.svg" alt="" width="42" height="42">
         <span>KIBAR <b>Leeds</b></span>
       </a>
-      <button id="lang" class="language" type="button" aria-label="Switch to English">EN</button>
+      <div class="nav-actions">
+        <a class="text-link" href="/#program"><span data-en="Activities">Kegiatan</span></a>
+        <button id="lang" class="language" type="button" aria-label="Switch to English">EN</button>
+      </div>
     </div>
   </header>
   <main class="event-body">
@@ -33,11 +36,17 @@
         <p class="eyebrow gold" data-en="Community gathering">Silaturahmi warga</p>
         <h1 id="event-title">Jum’at Berkah</h1>
         <p data-en="Come meet the Indonesian community in Leeds and share a Friday lunch with KIBAR Leeds.">Yuk, bersilaturahmi dengan komunitas Indonesia di Leeds sambil makan siang bersama KIBAR Leeds di hari Jumat.</p>
-        <p class="event-date">
-          <time datetime="2026-12-18T13:00:00+00:00" data-en="Friday 18 December 2026, from 13:00">Jumat, 18 Desember 2026, pukul 13.00</time>
-          <span data-en="until the event ends">s.d. selesai</span><br>
-          Woodsley Terrace Park, Leeds
-        </p>
+        <div class="event-date">
+          <time datetime="2026-12-18T13:00:00+00:00">
+            <svg class="icon" aria-hidden="true"><use href="/media/icons.svg#calendar"/></svg>
+            <span data-en="Friday 18 December 2026 · From 13:00">Jumat, 18 Desember 2026 · 13.00 s.d. selesai</span>
+          </time>
+          <a href="https://www.google.com/maps/search/?api=1&amp;query=Woodsley+Terrace+Park+Leeds" target="_blank" rel="noopener">
+            <svg class="icon" aria-hidden="true"><use href="/media/icons.svg#pin"/></svg>
+            Woodsley Terrace Park, Leeds
+            <svg class="icon" aria-hidden="true"><use href="/media/icons.svg#out"/></svg>
+          </a>
+        </div>
       </div>
       <section class="event-stub" aria-labelledby="heading">
         <h2 id="heading" tabindex="-1">Daftar acara</h2>
@@ -46,11 +55,16 @@
             <span data-en="Your name">Nama kamu</span>
             <input name="name" required maxlength="100" autocomplete="name">
           </label>
-          <label class="ticket-guests">
-            <span data-en="Group size, including you">Jumlah peserta, termasuk kamu</span>
-            <input name="guests" type="number" min="1" max="99" value="1" required>
-          </label>
+          <div class="ticket-guests">
+            <label for="guests" data-en="Group size, including you">Jumlah peserta, termasuk kamu</label>
+            <div class="stepper">
+              <button type="button" id="less" aria-label="Kurangi peserta">−</button>
+              <input name="guests" id="guests" type="number" min="1" max="99" value="1" required inputmode="numeric">
+              <button type="button" id="more" aria-label="Tambah peserta">+</button>
+            </div>
+          </div>
           <button class="button button-green ticket-submit" id="save" type="submit">Daftar</button>
+          <button id="discard" hidden type="button" data-en="Back to ticket">Kembali ke tiket</button>
         </form>
         <div id="dashboard" hidden>
           <strong id="status" class="ticket-status"></strong>
@@ -72,9 +86,12 @@
             <summary data-en="Manage registration">Kelola pendaftaran</summary>
             <p data-en="Bookmark this private link to open your registration on another device. Anyone with it can manage your booking.">Simpan tautan pribadi ini untuk membuka pendaftaran di perangkat lain. Pemegang tautan bisa mengelola pendaftaran kamu.</p>
             <a id="ticket" class="text-link" data-en="My private registration link">Tautan pribadi saya</a>
+            <button id="copy-ticket" type="button" class="text-link" data-en="Copy link">Salin tautan</button>
             <p><button id="cancel" class="button button-outline" type="button" data-en="Cancel registration">Batalkan pendaftaran</button></p>
           </details>
         </div>
+        <p id="loading" data-en="Looking up your ticket…">Memeriksa tiket…</p>
+        <button type="button" id="retry" class="text-link" hidden data-en="Try again">Coba lagi</button>
         <output id="feedback" role="status"></output>
       </section>
     </article>
