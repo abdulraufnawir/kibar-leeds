@@ -1,3 +1,4 @@
+import { serveTile } from './map.mjs';
 import { eventBooking } from './event.mjs';
 import { execFile } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -83,6 +84,7 @@ createServer(async (request, response) => {
   }
   try {
     const { pathname } = new URL(request.url, 'http://localhost');
+    if (pathname.startsWith('/api/map/')) return await serveTile(pathname, response);
     if (pathname === '/api/prayer-times') {
       try {
         json(response, 200, await getTimetable());

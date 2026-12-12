@@ -188,13 +188,20 @@ function setActive(place) {
     card.classList.toggle('is-active', card.dataset.place === place.id);
   }
   if (map) {
-    map.setView(place.point, 14);
+    map.setView(place.point, 15, { animate: false });
     markers.eachLayer(marker => {
       const match = marker.options.title === place.name;
       marker.getElement()?.firstChild.classList.toggle('active', match);
       if (match) marker.openPopup();
     });
   }
+}
+
+function directions(place) {
+  return create('a', {
+    text: choose('Petunjuk arah', 'Directions'),
+    href: 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(place.name + ' ' + place.address),
+  });
 }
 
 function placeCard(place) {
@@ -214,20 +221,18 @@ function placeCard(place) {
     links.append(show);
   }
   links.append(create('a', { text: choose('Sumber resmi', 'Official source'), href: place.url }),
-    create('a', {
-      text: choose('Petunjuk arah', 'Directions'),
-      href: 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(place.name + ' ' + place.address),
-    }));
+    directions(place));
   card.append(top, create('h3', { text: place.name }), create('p', { text: place.address }),
     create('p', { text: fromPair(place.details) }), links);
   return card;
 }
 
 function updateDirectory(resetView = false) {
-  const query = get('place-search').value.trim().toLocaleLowerCase();
+  const query = get('place-search').value.toLocaleLowerCase().trim().split(/\s+/);
   const visible = places.filter(place =>
     (selection === 'all' || place.type.includes(selection)) &&
-    [place.name, place.city, place.address, ...place.details].some(value => value.toLocaleLowerCase().includes(query)));
+    query.every(term => [place.name, place.city, place.address, ...place.type.flatMap(type => labels[type])]
+      .some(value => value.toLocaleLowerCase().includes(term))));
   const list = get('place-list');
   list.replaceChildren(...visible.map(placeCard));
   if (resetView) list.scrollTop = 0;
@@ -235,9 +240,37 @@ function updateDirectory(resetView = false) {
     list.append(create('p', { className: 'state', text: choose('Tidak ada tempat yang cocok.', 'No matching places.') }));
   }
   if (!map) return;
+  if (resetView && visible.length) {
+    map.fitBounds(visible.map(place => place.point), { padding: [40, 40], maxZoom: 14, animate: false });
+  }
+  drawMarkers(visible);
+}
+
+let mappedPlaces = [];
+function drawMarkers(visible) {
+  mappedPlaces = visible;
   markers.clearLayers();
-  const labelledCities = new Set();
+  const groups = [];
   for (const place of visible) {
+    const point = map.project(place.point);
+    const group = groups.find(items => map.project(items[0].point).distanceTo(point) < 38);
+    if (group) group.push(place);
+    else groups.push([place]);
+  }
+  const labelledCities = new Set();
+  for (const group of groups) {
+    const place = group[0];
+    if (group.length > 1) {
+      const bounds = window.L.latLngBounds(group.map(item => item.point));
+      const count = create('span', { className: 'map-marker cluster', text: String(group.length) });
+      const marker = window.L.marker(bounds.getCenter(), {
+        title: group.map(item => item.name).join(' · '),
+        icon: window.L.divIcon({ html: count, className: '', iconSize: [36, 36], iconAnchor: [18, 18] }),
+      });
+      marker.on('click', () => map.fitBounds(bounds, { padding: [55, 55], maxZoom: 15, animate: false }));
+      marker.addTo(markers);
+      continue;
+    }
     const label = create('span', { text: place.type.includes('mosque') ? '◆' : '●' });
     label.className = 'map-marker' + (place.id === activePlace ? ' active' : '');
     const city = create('span', { className: 'marker-label', text: place.city });
@@ -248,16 +281,14 @@ function updateDirectory(resetView = false) {
       icon: window.L.divIcon({ html: label, className: '', iconSize: [28, 28], iconAnchor: [14, 14] }),
     });
     const popup = create('div');
-    popup.append(create('strong', { text: place.name }), create('br'), create('span', { text: place.address }));
+    popup.append(create('strong', { text: place.name }), create('br'), create('span', { text: place.address }),
+      create('br'), directions(place));
     marker.bindPopup(popup).addTo(markers);
     marker.on('click', () => {
       setActive(place);
       const card = list.querySelector('.is-active');
       list.scrollTop = card.offsetTop - list.offsetTop;
     });
-  }
-  if (resetView && visible.length) {
-    map.fitBounds(visible.map(place => place.point), { padding: [35, 35], maxZoom: 12, animate: false });
   }
 }
 
@@ -267,10 +298,13 @@ function initialiseMap() {
     return;
   }
   const leaflet = window.L;
-  map = leaflet.map('map', { scrollWheelZoom: false }).setView([53.866, -1.43], 9);
-  const tiles = leaflet.tileLayer('https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png', {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-    maxZoom: 19,
+  map = leaflet.map('map', {
+    scrollWheelZoom: false, minZoom: 8, maxZoom: 18,
+    maxBounds: [[53.25, -2.7], [54.6, 0.4]], maxBoundsViscosity: 1,
+  });
+  const tiles = leaflet.tileLayer('/api/map/{z}/{x}/{y}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    maxZoom: 18,
   });
   const tileStatus = create('p', { className: 'map-status', text: mapNotice() });
   tileStatus.id = 'map-status';
@@ -283,6 +317,21 @@ function initialiseMap() {
   });
   tiles.addTo(map);
   markers = leaflet.layerGroup().addTo(map);
+  map.on('zoomend', () => drawMarkers(mappedPlaces));
+  const overview = leaflet.control({ position: 'topright' });
+  overview.onAdd = () => {
+    const button = create('button', { className: 'map-overview' });
+    button.id = 'map-overview';
+    button.type = 'button';
+    button.textContent = choose('Lihat semua', 'Show all');
+    leaflet.DomEvent.disableClickPropagation(button);
+    button.onclick = () => {
+      get('place-search').value = '';
+      get('filters').querySelector('[data-filter="all"]').click();
+    };
+    return button;
+  };
+  overview.addTo(map);
 }
 
 function showMessage(panel, message, allowWhatsApp, focus = true) {
@@ -319,7 +368,22 @@ function showMessage(panel, message, allowWhatsApp, focus = true) {
   if (focus) box.focus();
 }
 
+const rosters = [...document.querySelectorAll('#struktur details')];
+const toggleRosters = get('toggle-rosters');
+function updateRosterButton() {
+  toggleRosters.textContent = rosters.every(team => team.open)
+    ? choose('Sembunyikan semua anggota', 'Hide all members')
+    : choose('Lihat semua anggota', 'Show all members');
+}
+toggleRosters.hidden = false;
+toggleRosters.onclick = () => {
+  const expand = !rosters.every(team => team.open);
+  for (const team of rosters) team.open = expand;
+};
+for (const team of rosters) team.addEventListener('toggle', updateRosterButton);
+
 function applyLanguage() {
+  updateRosterButton();
   document.documentElement.lang = language;
   document.title = choose('KIBAR Leeds — Rumah bersama di Leeds', 'KIBAR Leeds — A shared home in Leeds');
   for (const item of textTranslations) item.element.textContent =
@@ -332,6 +396,7 @@ function applyLanguage() {
   for (const option of get('languages').children) option.setAttribute('aria-pressed', String(option.dataset.lang === language));
   get('navigation').setAttribute('aria-label', choose('Navigasi utama', 'Main navigation'));
   get('map').setAttribute('aria-label', choose('Peta tempat salat', 'Map of prayer spaces'));
+  if (get('map-overview')) get('map-overview').textContent = choose('Lihat semua', 'Show all');
   const mapStatus = get('map-status');
   if (mapStatus) mapStatus.textContent = mapNotice();
   get('close-suggestion').setAttribute('aria-label', choose('Tutup', 'Close'));
@@ -389,7 +454,7 @@ const destinations = [...document.querySelectorAll('main > section[id]')];
 let currentSection;
 function updateNavigation() {
   let id = destinations.findLast(section => section.getBoundingClientRect().top <= 155)?.id || 'main';
-  if (id === 'program-rutin') id = 'program';
+  if (id === 'struktur') id = 'komunitas';
   if (currentSection === id) return;
   currentSection = id;
   for (const link of navLinks) {
