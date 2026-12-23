@@ -10,10 +10,11 @@
   <link rel="preload" href="/media/city.webp" as="image">
   <link rel="stylesheet" href="/media/leaflet.css">
   <link rel="stylesheet" href="/vendor/scroll-craft/scrollcraft.css">
-  <link rel="stylesheet" href="/style.css?v=directory-27">
+  <link rel="stylesheet" href="/style.css?v=flight-2">
   <script defer src="/media/leaflet.js"></script>
   <script defer src="/vendor/scroll-craft/scrollcraft.js"></script>
-  <script type="module" src="/app.js?v=directory-27"></script>
+  <script type="module" src="/skyline.js?v=flight5"></script>
+  <script type="module" src="/app.js?v=aire-1"></script>
 </head>
 <body>
   <a class="skip" href="#main" data-en="Skip to content">Lewati ke isi</a>
@@ -54,8 +55,9 @@
     <section class="hero" aria-label="KIBAR Leeds" data-sc-act="flow">
       <div class="scenery" aria-hidden="true">
         <img class="current" src="/media/city.webp" width="1962" height="802" fetchpriority="high" alt="">
-        <img src="/media/picnic.webp" width="1962" height="801" fetchpriority="low" alt="">
+        <img class="lunch-scene" src="/media/jumat-berkah/lunch-hero.jpg" width="1280" height="960" fetchpriority="low" alt="">
         <img src="/media/dales.webp" width="1962" height="801" fetchpriority="low" alt="">
+        <canvas class="skyline" aria-hidden="true"></canvas>
       </div>
       <div class="container hero-inner">
         <div class="stories" aria-live="polite">
@@ -87,6 +89,10 @@
           </div>
         </div>
         <div class="scenes">
+          <button type="button" id="motion-toggle" hidden>
+            <span class="sr-only" data-en="Pause animation">Jeda animasi</span>
+            <span class="sr-only" data-en="Play animation" hidden>Putar animasi</span>
+          </button>
           <button type="button" id="previous" aria-label="Sebelumnya"><svg class="icon i-forward" aria-hidden="true"><use href="/media/icons.svg#forward"/></svg></button>
           <span id="scene-count">01</span><span class="track"></span>03
           <button type="button" id="next" aria-label="Berikutnya"><svg class="icon i-forward" aria-hidden="true"><use href="/media/icons.svg#forward"/></svg></button>
@@ -115,7 +121,7 @@
         </div>
         <article class="event-feature">
           <a href="/jumat-berkah.html" class="event-image" aria-label="Jum’at Berkah">
-            <img src="/media/jumat-berkah/community-portrait.webp" width="1440" height="810" alt="">
+            <img src="/media/jumat-berkah/park-event.jpg" width="1600" height="1200" alt="">
             <time datetime="2026-12-18"><strong>18</strong><span data-en="DEC">DES</span></time>
           </a>
           <div class="event-content">
@@ -131,7 +137,7 @@
 
     <section id="komunitas" class="section community">
       <div class="container community-grid">
-        <figure class="community-photo"><img src="/media/community.webp" width="1200" height="675" loading="lazy" alt=""><figcaption data-en="Illustration">Ilustrasi</figcaption></figure>
+        <figure class="community-photo"><img src="/media/jumat-berkah/community-portrait.webp" width="1440" height="810" loading="lazy" alt=""><figcaption class="sr-only" data-en="KIBAR Leeds families gathered at Woodsley Terrace Park">Keluarga KIBAR Leeds berkumpul di Woodsley Terrace Park</figcaption></figure>
         <div class="community-copy">
           <p class="eyebrow" data-sc-in><svg class="icon i-flower" aria-hidden="true"><use href="/media/icons.svg#flower"/></svg><span data-en="The community">Komunitas Kami</span></p>
           <h2><span data-en="Far from home.">Jauh dari rumah.</span><br><em data-en="Close to each other.">Dekat satu sama lain.</em></h2>
