@@ -1,3 +1,5 @@
+import './navigation.js';
+
 const get = id => document.getElementById(id);
 const dmUrl = 'https://ig.me/m/kibar.leeds';
 const timetableUrl = 'https://leedsgrandmosque.com/prayer-times/';
@@ -12,14 +14,14 @@ const places = [
     id: 'green-room', type: ['prayer'], city: 'Leeds', name: 'The Green Room · University of Leeds',
     address: 'Conference Auditorium, University of Leeds LS2 9JT', point: [53.807974, -1.553334],
     details: [
-      'Kode akses diperlukan. Ada ruang salat dan wudu terpisah. Cek jadwal kampus sebelum berkunjung.',
-      'Access code required. Separate prayer and wudu facilities. Check the university’s opening schedule before visiting.',
+      'Perlu kode akses. Ruang salat dan wudu terpisah, akses disabilitas.',
+      'Code required. Separate prayer and wudu facilities with disabled access.',
     ],
     url: 'https://students.leeds.ac.uk/prayerandcontemplation',
   },
   {
     id: 'bradford', type: ['mosque'], city: 'Bradford', name: 'Bradford Central Mosque',
-    address: 'Darfield Street, Bradford BD1 3RU', point: [53.798381, -1.759971],
+    address: '9 Darfield Street, Bradford BD1 3RU', point: [53.798381, -1.759971],
     details: ['Hubungi masjid untuk informasi kunjungan.', 'Contact the mosque for visiting details.'],
     url: 'https://www.bradfordcentralmosque.org/',
   },
@@ -90,6 +92,8 @@ const leedsTime = new Intl.DateTimeFormat('en-GB', {
 
 function highlightPrayer() {
   const now = new Date();
+  const summary = get('next-prayer-summary');
+  if (summary) summary.textContent = 'Leeds Grand Mosque';
   if (!schedule) return;
   if (schedule.date !== leedsDay.format(now)) {
     schedule = undefined;
@@ -98,6 +102,8 @@ function highlightPrayer() {
     return;
   }
   const next = schedule.prayers.find(p => p.id !== 'shuruq' && p.adhan > leedsTime.format(now));
+  if (summary && next) summary.textContent = fromPair(labels[next.id]) + ' · ' + next.adhan;
+  if (!get('prayer-times')) return;
   for (const cell of get('prayer-times').children) {
     const current = cell.dataset.id === next?.id;
     cell.classList.toggle('upcoming', current);
@@ -106,6 +112,7 @@ function highlightPrayer() {
 }
 
 function renderPrayerTimes() {
+  if (!get('prayer-times')) return highlightPrayer();
   const times = get('prayer-times');
   const extras = get('prayer-extras');
   const toggle = get('prayer-toggle');
@@ -164,11 +171,13 @@ function renderPrayerTimes() {
   highlightPrayer();
 }
 
-get('prayer-toggle').onclick = event => {
-  const extras = get('prayer-extras');
-  extras.hidden = !extras.hidden;
-  event.currentTarget.setAttribute('aria-expanded', String(!extras.hidden));
-};
+if (get('prayer-toggle')) {
+  get('prayer-toggle').onclick = event => {
+    const extras = get('prayer-extras');
+    extras.hidden = !extras.hidden;
+    event.currentTarget.setAttribute('aria-expanded', String(!extras.hidden));
+  };
+}
 
 async function updatePrayers() {
   try {
@@ -224,17 +233,47 @@ function placeCard(place) {
     directions(place));
   card.append(top, create('h3', { text: place.name }), create('p', { text: place.address }),
     create('p', { text: fromPair(place.details) }), links);
+  if (place.id==='green-room' && leedsDay.format(new Date())>='2026-12-24' && leedsDay.format(new Date())<'2027-01-05')
+    card.append(create('strong',{text:choose('Tutup hingga 4 Januari 2027.','Closed through 4 January 2027.')}));
+  card.append(create('small',{text:choose('Sumber diperiksa 24 Des 2026 · ','Source checked 24 Dec 2026 · ')}));
+  const fix=document.createElement('a');
+  fix.href='/layanan.html#correction';fix.className='text-link';
+  fix.textContent=choose('Laporkan perubahan','Report a change');
+  fix.onclick=()=>sessionStorage.setItem('fixPlace',place.name);
+  card.append(fix);
   return card;
 }
 
+let here;
+const nearby=document.createElement('button');
+nearby.className='text-link'; nearby.type='button';
+get('filters')?.after(nearby);
+nearby.onclick=()=>{
+  if(here){here=null;updateDirectory(true);return}
+  const error=()=>nearby.textContent=choose('Lokasi tidak tersedia · coba lagi','Location unavailable · retry');
+  if(!navigator.geolocation)return error();
+  navigator.geolocation.getCurrentPosition(({coords})=>{
+    here=coords;updateDirectory(true);
+  },error,{timeout:9000});
+};
+function distance(place){
+  const [lat,lng]=place.point;
+  return Math.hypot(lat-here.latitude,(lng-here.longitude)*Math.cos(lat*Math.PI/180))*111;
+}
 function updateDirectory(resetView = false) {
+  nearby.textContent=here?choose('Hapus lokasi','Clear location'):choose('Urutkan dari lokasi saya','Sort by my location');
   const query = get('place-search').value.toLocaleLowerCase().trim().split(/\s+/);
   const visible = places.filter(place =>
     (selection === 'all' || place.type.includes(selection)) &&
     query.every(term => [place.name, place.city, place.address, ...place.type.flatMap(type => labels[type])]
       .some(value => value.toLocaleLowerCase().includes(term))));
   const list = get('place-list');
-  list.replaceChildren(...visible.map(placeCard));
+  if(here) visible.sort((a,b)=>distance(a)-distance(b));
+  list.replaceChildren(...visible.map(place=>{
+    const card=placeCard(place);
+    if(here)card.prepend(create('strong',{text:'≈ '+distance(place).toFixed(1)+' km'}));
+    return card;
+  }));
   if (resetView) list.scrollTop = 0;
   if (!visible.length) {
     list.append(create('p', { className: 'state', text: choose('Tidak ada tempat yang cocok.', 'No matching places.') }));
@@ -375,33 +414,34 @@ function updateRosterButton() {
     ? choose('Sembunyikan semua anggota', 'Hide all members')
     : choose('Lihat semua anggota', 'Show all members');
 }
-toggleRosters.hidden = false;
-toggleRosters.onclick = () => {
-  const expand = !rosters.every(team => team.open);
-  for (const team of rosters) team.open = expand;
-};
-for (const team of rosters) team.addEventListener('toggle', updateRosterButton);
+if (toggleRosters) {
+  toggleRosters.hidden = false;
+  toggleRosters.onclick = () => {
+    const expand = !rosters.every(team => team.open);
+    for (const team of rosters) team.open = expand;
+  };
+  for (const team of rosters) team.addEventListener('toggle', updateRosterButton);
+}
 
 function applyLanguage() {
-  updateRosterButton();
+  if (toggleRosters) updateRosterButton();
   document.documentElement.lang = language;
-  document.title = choose('KIBAR Leeds — Rumah bersama di Leeds', 'KIBAR Leeds — A shared home in Leeds');
   for (const item of textTranslations) item.element.textContent =
     item.element.dataset.booked === 'true' ? choose('Tiket saya', 'My ticket') : item[language];
-  get('place-search').placeholder = choose('Cari tempat atau kota', get('place-search').dataset.placeholderEn);
+  if (get('place-search')) get('place-search').placeholder = choose('Cari tempat atau kota', get('place-search').dataset.placeholderEn);
   get('locale').textContent = language.toUpperCase();
   get('language').setAttribute('aria-label', choose('Bahasa', 'Language'));
-  get('previous').setAttribute('aria-label', choose('Sebelumnya', 'Previous slide'));
-  get('next').setAttribute('aria-label', choose('Berikutnya', 'Next slide'));
+  get('previous')?.setAttribute('aria-label', choose('Sebelumnya', 'Previous slide'));
+  get('next')?.setAttribute('aria-label', choose('Berikutnya', 'Next slide'));
   for (const option of get('languages').children) option.setAttribute('aria-pressed', String(option.dataset.lang === language));
   get('navigation').setAttribute('aria-label', choose('Navigasi utama', 'Main navigation'));
-  get('map').setAttribute('aria-label', choose('Peta tempat salat', 'Map of prayer spaces'));
+  get('map')?.setAttribute('aria-label', choose('Peta tempat salat', 'Map of prayer spaces'));
   if (get('map-overview')) get('map-overview').textContent = choose('Lihat semua', 'Show all');
   const mapStatus = get('map-status');
   if (mapStatus) mapStatus.textContent = mapNotice();
-  get('close-suggestion').setAttribute('aria-label', choose('Tutup', 'Close'));
+  get('close-suggestion')?.setAttribute('aria-label', choose('Tutup', 'Close'));
   renderPrayerTimes();
-  updateDirectory();
+  if (get('place-list')) updateDirectory();
   for (const [id, { message, allowWhatsApp }] of messages) {
     if (!get(id).closest('dialog') || get(id).closest('dialog').open) showMessage(get(id), message, allowWhatsApp, false);
   }
@@ -449,50 +489,37 @@ document.addEventListener('keydown', event => {
   else if (menu.getAttribute('aria-expanded') === 'true') { toggleMenu(false); menu.focus(); }
 });
 
-const navLinks = [...get('navigation').querySelectorAll('a')];
-const destinations = [...document.querySelectorAll('main > section[id]')];
-let currentSection;
-function updateNavigation() {
-  let id = destinations.findLast(section => section.getBoundingClientRect().top <= 155)?.id || 'main';
-  if (id === 'struktur') id = 'komunitas';
-  if (currentSection === id) return;
-  currentSection = id;
-  for (const link of navLinks) {
-    if (link.hash === '#' + id) link.setAttribute('aria-current', 'location');
-    else link.removeAttribute('aria-current');
-  }
-}
-window.addEventListener('scroll', updateNavigation, { passive: true });
-updateNavigation();
-
 const hero = document.querySelector('.hero');
-const stories = [...hero.querySelectorAll('.story')];
-const pictures = [...hero.querySelectorAll('.scenery img')];
-let scene = 0;
-function changeScene(step) {
-  scene = (scene + step + stories.length) % stories.length;
-  stories.forEach((story, i) => {
-    story.inert = i !== scene;
-    pictures[i].classList.toggle('current', i === scene);
-  });
-  get('scene-count').textContent = '0' + (scene + 1);
-  hero.style.setProperty('--slide', scene);
-}
-get('previous').onclick = () => changeScene(-1);
-get('next').onclick = () => changeScene(1);
-let start;
-hero.addEventListener('touchstart', event => { start = event.touches[0]; }, { passive: true });
-hero.addEventListener('touchend', event => {
-  const end = event.changedTouches[0];
-  const distance = end.clientX - start.clientX;
-  if (Math.abs(distance) > Math.max(60, 2 * Math.abs(end.clientY - start.clientY))) {
-    changeScene(distance > 0 ? -1 : 1);
+if (hero) {
+  const stories = [...hero.querySelectorAll('.story')];
+  const pictures = [...hero.querySelectorAll('.scenery img')];
+  let scene = 0;
+  function changeScene(step) {
+    scene = (scene + step + stories.length) % stories.length;
+    stories.forEach((story, i) => {
+      story.inert = i !== scene;
+      pictures[i].classList.toggle('current', i === scene);
+    });
+    get('scene-count').textContent = '0' + (scene + 1);
+    hero.style.setProperty('--slide', scene);
   }
-});
+  get('previous').onclick = () => changeScene(-1);
+  get('next').onclick = () => changeScene(1);
+  let start;
+  hero.addEventListener('touchstart', event => { start = event.touches[0]; }, { passive: true });
+  hero.addEventListener('touchend', event => {
+    const end = event.changedTouches[0];
+    const distance = end.clientX - start.clientX;
+    if (Math.abs(distance) > Math.max(60, 2 * Math.abs(end.clientY - start.clientY))) {
+      changeScene(distance > 0 ? -1 : 1);
+    }
+  });
+}
 
 async function checkRegistration() {
   try {
-    const ticket = localStorage.getItem('kibar-jumat-berkah-ticket');
+    const {event}=await (await fetch('/api/community')).json();
+    const ticket = localStorage.getItem('kibar-jumat-berkah-ticket'+(event.day==='2026-12-18'?'':'-'+event.day));
     if (!ticket) return;
     const response = await fetch('/api/events/jumat-berkah/booking', {
       headers: { Authorization: 'Bearer ' + ticket },
@@ -506,38 +533,40 @@ async function checkRegistration() {
     }
   } catch { /* The event page also looks up the ticket when opened. */ }
 }
-window.addEventListener('pageshow', checkRegistration);
+if (document.querySelector('[data-ticket]')) window.addEventListener('pageshow', checkRegistration);
 
-get('place-search').addEventListener('input', () => {
-  activePlace = null;
-  updateDirectory(true);
-});
-get('filters').addEventListener('click', event => {
-  const button = event.target.closest('button[data-filter]');
-  if (!button) return;
-  selection = button.dataset.filter;
-  activePlace = null;
-  for (const filter of get('filters').querySelectorAll('button')) {
-    filter.setAttribute('aria-pressed', String(filter === button));
-  }
-  updateDirectory(true);
-});
+if (get('place-search')) {
+  get('place-search').addEventListener('input', () => {
+    activePlace = null;
+    updateDirectory(true);
+  });
+  get('filters').addEventListener('click', event => {
+    const button = event.target.closest('button[data-filter]');
+    if (!button) return;
+    selection = button.dataset.filter;
+    activePlace = null;
+    for (const filter of get('filters').querySelectorAll('button')) {
+      filter.setAttribute('aria-pressed', String(filter === button));
+    }
+    updateDirectory(true);
+  });
 
-const suggestion = get('suggestion');
-get('open-suggestion').addEventListener('click', () => suggestion.showModal());
-get('close-suggestion').addEventListener('click', () => suggestion.close());
-get('suggestion-form').addEventListener('submit', event => {
-  event.preventDefault();
-  const data = new FormData(event.currentTarget);
-  const message = 'Assalamu’alaikum KIBAR Leeds! Saya ingin mengusulkan tempat salat.\n\n'
-    + 'Nama tempat: ' + data.get('venue').trim() + '\n'
-    + 'Lokasi: ' + data.get('location').trim() + '\n'
-    + 'Info akses / tautan: ' + (data.get('details').trim() || '—');
-  showMessage(get('suggestion-result'), message, false);
-});
+  const suggestion = get('suggestion');
+  get('open-suggestion').addEventListener('click', () => suggestion.showModal());
+  get('close-suggestion').addEventListener('click', () => suggestion.close());
+  get('suggestion-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const message = 'Assalamu’alaikum KIBAR Leeds! Saya ingin mengusulkan tempat salat.\n\n'
+      + 'Nama tempat: ' + data.get('venue').trim() + '\n'
+      + 'Lokasi: ' + data.get('location').trim() + '\n'
+      + 'Info akses / tautan: ' + (data.get('details').trim() || '—');
+    showMessage(get('suggestion-result'), message, false);
+  });
+}
 
 for (const name of ['join', 'suggestion']) {
-  get(name + '-form').addEventListener('input', () => {
+  get(name + '-form')?.addEventListener('input', () => {
     const result = get(name + '-result');
     result.hidden = true;
     result.replaceChildren();
@@ -545,36 +574,40 @@ for (const name of ['join', 'suggestion']) {
   });
 }
 const joinForm = get('join-form');
-joinForm.elements.phone.addEventListener('input', () => joinForm.elements.phone.setCustomValidity(''));
-joinForm.addEventListener('submit', event => {
-  event.preventDefault();
-  const data = new FormData(joinForm);
-  const number = data.get('phone').replace(/[\s().-]/g, '');
-  if (!/^\+[1-9]\d{6,14}$/.test(number)) {
-    joinForm.elements.phone.setCustomValidity(choose(
-      'Masukkan nomor WhatsApp dengan kode negara, misalnya +44 7700 900000.',
-      'Enter your WhatsApp number with its country code, for example +44 7700 900000.',
-    ));
-    joinForm.elements.phone.reportValidity();
-    return;
-  }
-  const message = 'Assalamu’alaikum KIBAR Leeds! Saya ingin bergabung dengan grup WhatsApp.\n\n'
-    + 'Nama: ' + data.get('name').trim() + '\n'
-    + 'Nomor WhatsApp: ' + number
-    + (data.get('intro').trim() ? '\nPerkenalan: ' + data.get('intro').trim() : '');
-  showMessage(get('join-result'), message, true);
-});
+if (joinForm) {
+  joinForm.elements.phone.addEventListener('input', () => joinForm.elements.phone.setCustomValidity(''));
+  joinForm.addEventListener('submit', event => {
+    event.preventDefault();
+    const data = new FormData(joinForm);
+    const number = data.get('phone').replace(/[\s().-]/g, '');
+    if (!/^\+[1-9]\d{6,14}$/.test(number)) {
+      joinForm.elements.phone.setCustomValidity(choose(
+        'Masukkan nomor WhatsApp dengan kode negara, misalnya +44 7700 900000.',
+        'Enter your WhatsApp number with its country code, for example +44 7700 900000.',
+      ));
+      joinForm.elements.phone.reportValidity();
+      return;
+    }
+    const message = 'Assalamu’alaikum KIBAR Leeds! Saya ingin bergabung dengan grup WhatsApp.\n\n'
+      + 'Nama: ' + data.get('name').trim() + '\n'
+      + 'Nomor WhatsApp: ' + number
+      + (data.get('intro').trim() ? '\nPerkenalan: ' + data.get('intro').trim() : '');
+    showMessage(get('join-result'), message, true);
+  });
+}
 
 applyLanguage();
-const mapObserver = new IntersectionObserver(entries => {
-  if (entries[0].isIntersecting) {
-    mapObserver.disconnect();
-    initialiseMap();
-    updateDirectory(true);
+if (get('map')) {
+  const mapObserver = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting) {
+      mapObserver.disconnect();
+      initialiseMap();
+      updateDirectory(true);
 
-  }
-}, { rootMargin: '600px' });
-mapObserver.observe(get('map'));
+    }
+  }, { rootMargin: '600px' });
+  mapObserver.observe(get('map'));
+}
 
 const main = get('main');
 const motion = window.ScrollCraft?.mount(main);
@@ -583,14 +616,18 @@ if (motion && 'ResizeObserver' in window) {
   for (const section of main.children) motionLayout.observe(section);
 }
 
-updatePrayers();
-setInterval(updatePrayers, 300_000);
-setInterval(highlightPrayer, 30_000);
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) highlightPrayer();
-});
-fetch('/api/contact').then(response => response.json()).then(config => {
-  whatsapp = config.whatsapp;
-  const pending = messages.get('join-result');
-  if (whatsapp && pending) showMessage(get('join-result'), pending.message, true, false);
-}).catch(() => {});
+if (get('prayer-times') || get('next-prayer-summary')) {
+  updatePrayers();
+  setInterval(updatePrayers, 300_000);
+  setInterval(highlightPrayer, 30_000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) highlightPrayer();
+  });
+}
+if (joinForm) {
+  fetch('/api/contact').then(response => response.json()).then(config => {
+    whatsapp = config.whatsapp;
+    const pending = messages.get('join-result');
+    if (whatsapp && pending) showMessage(get('join-result'), pending.message, true, false);
+  }).catch(() => {});
+}

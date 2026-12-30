@@ -1,0 +1,165 @@
+/* The shared page frame */
+.masthead {background:#fffcf6f5}
+.masthead .join-nav[aria-current] {color:white}
+.mobile-join {display:none}
+.masthead nav a[aria-current] {font-weight:700}
+.footer {background:#f4efdf;border-top:1px solid #e5dcc5;padding-block:clamp(36px,5vw,76px)}
+.footer-inner {align-items:flex-start}
+.footer p {margin:12px 0 0 1px}
+.footer-links {display:flex;gap:clamp(24px,6vw,110px);font-size:.94rem;font-weight:550}
+.footer-links div {display:grid;align-content:start;gap:10px}
+.footer-links a {display:flex;align-items:center;gap:6px}
+.footer-links .icon {width:1em;height:1em}
+.footer-links a:hover,.crumb a:hover {text-decoration:underline;text-underline-offset:4px}
+
+/* The illustrated home page */
+.story .button-outline {background:#fffaf0c9}
+.story .button-outline:hover {background:white}
+.story em svg {bottom:.043em}
+.scenes {padding:7px;border-radius:50px;gap:13px;background:#062f29a8;backdrop-filter:blur(12px);border:1px solid #ffffff69}
+.scenes::before {display:none}
+.scenes button {border:0;background:transparent;backdrop-filter:none;height:33px;width:33px}
+.scenes button:hover {background:#ffffff38}
+.scenes .track {width:54px}
+#previous,#next {margin:0}
+#motion-toggle {background:#ffffff26}
+#motion-toggle::before {height:11px;width:9px}
+#motion-toggle.paused::before {height:0;width:0}
+.shortcuts {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  position:relative;isolation:isolate;
+  margin-top:-60px;overflow:hidden;border-radius:20px;
+  background:linear-gradient(110deg,#064f42,#073c34);color:#fffdf6;
+  box-shadow:0 18px 34px -16px #18382d52;
+}
+.shortcuts::before {content:"";position:absolute;inset:0;z-index:-1;background:url('/media/pattern.svg') center/69px;opacity:.12;mask-image:linear-gradient(95deg,#000,transparent 31%,transparent 70%,#000)}
+.shortcuts a {display:flex;align-items:center;position:relative;gap:clamp(10px,1.2vw,22px);padding:clamp(28px,2.6vw,44px) clamp(18px,1.8vw,32px);transition:background .25s}
+.shortcuts a + a::before {content:"";position:absolute;left:0;height:47%;width:1px;background:#ffebc94d}
+.sketch {flex:none;width:clamp(38px,3.6vw,56px);height:auto;aspect-ratio:1;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7;color:var(--soft-gold)}
+.shortcuts strong {font:400 clamp(1.48rem,2vw,2.05rem)/1.2 var(--display)}
+.shortcuts small,.shortcuts #next-prayer-summary {display:block;color:#e3ede7;margin-top:4px;line-height:1.4;font-size:clamp(.76rem,.92vw,.95rem)}
+.shortcuts .icon,#paths .icon {margin-left:auto;transition:transform .25s;width:18px}
+.shortcuts a:hover {background:#ffffff16}
+.shortcuts a:focus-visible {outline-offset:-5px}
+.shortcuts a:hover .icon,#paths a:hover .icon,.features a:hover .icon {transform:translateX(4px)}
+.discover {padding-block:clamp(58px,6vw,105px)}
+.discover h2 {margin:14px 0 34px;font-size:clamp(3rem,4.4vw,4.6rem)}
+.features {display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(18px,2vw,32px)}
+.features a>div {border-radius:18px;overflow:hidden;background:var(--cream);aspect-ratio:1.65}
+.features img {width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.features a:hover img {transform:scale(1.045)}
+.features h3 {margin:21px 0 10px;display:flex;align-items:center;justify-content:space-between;font-size:clamp(2rem,2.8vw,3rem)}
+.features .icon {width:24px;height:24px;color:var(--pine);transition:transform .25s}
+.features p {font-size:.97rem;color:var(--muted);max-width:38ch}
+
+/* Interior pages */
+.page-lead {position:relative;isolation:isolate;background:#faf1dd;overflow:hidden}
+.page-lead::before {content:"";position:absolute;z-index:-1;inset:0 0 0 auto;width:70%;background:url('/media/dales.webp') right 60%/cover no-repeat;mask-image:linear-gradient(90deg,transparent,black 52%)}
+.page-ibadah .page-lead::before {background-image:url('/media/city.webp');background-position:right 58%}
+.page-kegiatan .page-lead::before {background-image:url('/media/jumat-berkah/serving-lunch.webp');background-position:right 41%;width:56%;mask-image:linear-gradient(90deg,transparent,black 42%)}
+.page-lead .container {padding-block:clamp(36px,4vw,75px)}
+.crumb {display:flex;align-items:center;gap:12px;color:#375d53;font-size:.85rem;font-weight:600}
+.crumb .i-chevron {width:14px;color:#a06714;transform:rotate(-90deg)}
+.page-lead h1,.community-copy h1 {font-size:clamp(3.6rem,6.2vw,7rem);line-height:1;margin:22px 0 16px}
+.page-lead p {max-width:min(43%,50ch);color:#354c44;font-size:clamp(1rem,1.2vw,1.18rem);text-wrap:pretty}
+.page-kegiatan .activities {padding-block:clamp(36px,4vw,75px)}
+.event-update:not(:empty) {margin-top:16px;font-size:.93rem;color:var(--muted)}
+.page-kegiatan .programmes {padding-top:24px}
+.page-ibadah .prayers {margin-top:clamp(28px,3.8vw,70px)}
+.place-card>strong,.place-card>small {display:block;margin-top:5px}
+.place-card>small {color:var(--muted)}
+.place-card>.text-link {font-size:.82rem}
+.page-ibadah .directory {background:var(--paper);padding-top:clamp(42px,4.5vw,75px)}
+.page-tentang .community {background:linear-gradient(155deg,#fff7e4,#f3ecdc);padding-block:clamp(52px,5.5vw,95px)}
+.community-copy h1 {font-size:clamp(3.2rem,5vw,5.6rem)}
+.community-photo {overflow:visible;isolation:isolate}
+.community-photo img {border-radius:18px}
+.community-photo::before {content:"";position:absolute;z-index:-1;inset:-12px 14px 12px -12px;border-radius:24px;border:1px solid #c08627}
+.community-photo::after {content:"";position:absolute;right:-16px;bottom:-20px;width:120px;height:90px;z-index:-1;background:url('/media/pattern.svg') center/45px}
+.join-copy h1 {font-size:clamp(4.2rem,7.8vw,8.25rem)}
+.form-card h2 {font-size:clamp(2.1rem,3vw,3.3rem)}
+.page-gabung .join {padding-block:clamp(40px,4vw,80px)}
+.hub {padding-block:clamp(34px,4.5vw,74px) clamp(56px,7vw,112px);min-height:420px}
+#paths {border:0;gap:16px;background:none;border-radius:0;overflow:visible}
+#paths a {border-radius:17px;border:1px solid var(--line);padding:clamp(18px,2.1vw,36px);gap:clamp(12px,1.5vw,20px)}
+#paths .sketch {color:#a4701e}
+#paths a:is(:hover,[aria-current]) .sketch {color:var(--soft-gold)}
+#paths b {font:400 clamp(1.65rem,2.25vw,2.35rem)/1.1 var(--display)}
+#paths small {font-size:.9rem;margin-top:5px}
+#service {margin:0;scroll-margin-top:10px}
+#service .all-services {display:inline-flex;align-items:center;gap:9px;font-size:.92rem;font-weight:600;color:var(--pine);margin-bottom:12px}
+.all-services .icon {transform:rotate(180deg)}
+#service .all-services:hover {text-decoration:underline}
+.hub:has(#service:not([hidden])) {padding-block:clamp(24px,3vw,42px)}
+#service .steps article:last-of-type {border-bottom:0}
+#service .steps article {padding-block:18px}
+#service .steps article:first-child {padding-top:0}
+#service:focus {outline:none}
+
+@media (min-width:781px) {
+  .hero-inner {min-height:clamp(575px,44vw,770px)}
+  .hero-description {max-width:min(26em,40vw)}
+  .story h1,.story h2 {margin-bottom:.32em}
+  .page-tentang .community-photo {aspect-ratio:auto}
+  .page-tentang .community-photo img {height:auto}
+}
+@media (max-width:1150px) {
+  .shortcuts .icon {display:none}
+  .shortcuts a {padding-inline:15px}
+}
+@media (max-width:960px) {
+  .masthead nav a[aria-current]::before {content:"";display:inline-block;border-radius:50%;background:var(--gold);width:8px;height:8px;margin-right:10px}
+  .shortcuts {grid-template-columns:repeat(2,1fr);margin-top:-42px}
+  .shortcuts .icon {display:block}
+  .shortcuts a {padding:18px 24px;gap:16px}
+  .shortcuts a:nth-child(3)::before {display:none}
+  .shortcuts a:nth-child(n+3) {border-top:1px solid #fff3}
+  .page-lead::before {width:64%;mask-image:linear-gradient(90deg,transparent,black 48%)}
+  #paths .icon {display:none}
+  #paths {gap:10px}
+  .features p {font-size:.9rem}
+}
+@media (max-width:780px) {
+  .scenes {padding:4px;gap:8px;font-size:.72rem}
+  .scenes .track {width:36px}
+  .page-lead .container {padding-block:28px 147px}
+  .page-lead p {max-width:92%}
+  .page-lead h1 {font-size:clamp(3rem,10vw,4.2rem);margin:18px 0 12px}
+  .page-lead::before,.page-kegiatan .page-lead::before {
+    width:100%;height:160px;top:auto;background-position:90% 65%;
+    mask-image:linear-gradient(transparent 0%,black 56%);
+  }
+  .page-kegiatan .page-lead::before {background-position:50% 37%}
+  .community-grid .community-photo {order:2;margin:0 14px 6px}
+  .community-copy h1 {font-size:clamp(3rem,9vw,4.3rem)}
+  .community-copy .community-program-link {margin-top:15px}
+  .footer-inner {display:grid;gap:24px}
+  .footer-links {gap:22px 36px;flex-wrap:wrap;font-size:.88rem}
+  .footer p {margin-top:8px}
+  .features {grid-template-columns:1fr;gap:32px}
+  .features h3 {margin:15px 0 6px}
+  .features p {max-width:none}
+  .discover h2 {margin:9px 0 22px}
+  .join-copy h1 {font-size:clamp(3.6rem,12vw,5rem)}
+}
+@media (max-width:600px) {
+  .shortcuts {margin-top:-38px;border-radius:17px}
+  .shortcuts a {padding:18px 14px;align-items:flex-start;display:grid;grid-template-columns:1fr auto;gap:9px}
+  .shortcuts a+ a::before {top:15%;height:70%}
+  .shortcuts a div {grid-row:2;grid-column:span 2}
+  .shortcuts strong {font-size:clamp(1.31rem,5.85vw,1.65rem)}
+  .shortcuts small,.shortcuts #next-prayer-summary {font-size:.74rem}
+  .shortcuts .icon {margin-top:7px;width:16px}
+  .sketch {width:33px}
+  .discover {padding-top:40px}
+  #paths {grid-template-columns:1fr}
+  #paths a {padding:17px 20px;gap:20px}
+  #paths .icon {display:block}
+  #paths .sketch {width:39px}
+  #paths small {font-size:.84rem;margin-top:3px}
+
+}
+@media (max-width:345px) {
+  .mobile-join {display:block}
+  .shortcuts a {padding:14px 10px}
+}

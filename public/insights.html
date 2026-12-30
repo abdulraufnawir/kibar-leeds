@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="no-referrer" />
+    <title>KIBAR Insights · Pengurus</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/community.css" />
+    <script type="module" src="/insights.js"></script>
+  </head>
+  <body>
+    <main class="container insights">
+      <div class="hub-head">
+        <a class="brand" href="/"
+          ><img src="/media/kibar.svg" alt="" width="42" height="42" />KIBAR Leeds</a
+        ><button id="logout" class="text-link" hidden>Keluar</button>
+      </div>
+      <h1>KIBAR Insights</h1>
+      <output id="message" role="status"></output>
+      <div class="panel" id="login">
+        <h2>Ruang pengurus</h2>
+        <form>
+          <label
+            >Kunci akses pengurus atau koordinator Peduli<input
+              type="password"
+              name="key"
+              autocomplete="current-password"
+              required /></label
+          ><button class="button button-green">Masuk →</button>
+        </form>
+      </div>
+      <div id="desk"></div>
+    </main>
+  </body>
+</html>

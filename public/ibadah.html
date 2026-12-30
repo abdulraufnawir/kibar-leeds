@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffaf0">
+  <meta name="description" content="Jadwal salat Leeds Grand Mosque serta peta masjid dan ruang salat di Yorkshire.">
+  <title data-en="Prayer times and spaces · KIBAR Leeds">Jadwal dan tempat salat · KIBAR Leeds</title>
+  <link rel="icon" href="/media/kibar.svg">
+  <link rel="stylesheet" href="/media/leaflet.css">
+  <script defer src="/media/leaflet.js"></script>
+  <link rel="stylesheet" href="/vendor/scroll-craft/scrollcraft.css">
+  <link rel="stylesheet" href="/style.css?v=flight-2">
+  <link rel="stylesheet" href="/community.css">
+  <link rel="stylesheet" href="/pages.css">
+  <script defer src="/vendor/scroll-craft/scrollcraft.js"></script>
+  <script type="module" src="/app.js?v=pages1"></script>
+</head>
+<body class="page-ibadah">
+  <a class="skip" href="#main" data-en="Skip to content">Lewati ke isi</a>
+  <noscript><nav class="container"><a href="/" data-en="Home">Beranda</a> · <a href="/kegiatan.html" data-en="Activities">Kegiatan</a> · <a href="/ibadah.html" data-en="Prayer">Ibadah</a> · <a href="/layanan.html" data-en="Services">Layanan</a> · <a href="/tentang.html" data-en="About us">Tentang Kami</a> · <a href="/gabung.html" data-en="Join">Gabung</a></nav></noscript>
+  <main id="main">
+    <div class="page-lead">
+      <div class="container">
+        <div class="crumb"><a href="/" data-en="Home">Beranda</a> <svg class="icon i-chevron" aria-hidden="true"><use href="/media/icons.svg#chevron"/></svg> <span data-en="Prayer in Leeds">Ibadah di Leeds</span></div>
+        <h1><span data-en="Prayer in">Ibadah</span> <em data-en="Leeds">di Leeds</em></h1>
+        <p data-en="Leeds Grand Mosque prayer times and a guide to prayer spaces across Yorkshire.">Jadwal salat Leeds Grand Mosque dan peta tempat salat di Yorkshire.</p>
+      </div>
+    </div>
+    <section id="jadwal" class="container prayers" aria-labelledby="prayers-title">
+      <div class="prayer-main">
+        <div class="prayer-header">
+          <h2 id="prayers-title"><svg class="icon i-mosque" aria-hidden="true"><use href="/media/icons.svg#mosque"/></svg><span data-en="Prayer times">Jadwal Salat</span></h2>
+          <p id="prayer-date"></p>
+          <a href="https://leedsgrandmosque.com/prayer-times/" target="_blank" rel="noopener">Leeds Grand Mosque <svg class="icon i-out" aria-hidden="true"><use href="/media/icons.svg#out"/></svg></a>
+        </div>
+        <div id="prayer-times" aria-live="polite" aria-busy="true"></div>
+        <button id="prayer-toggle" aria-controls="prayer-extras" aria-expanded="false" type="button" aria-label="Iqamah"><svg class="icon i-chevron" aria-hidden="true"><use href="/media/icons.svg#chevron"/></svg></button>
+      </div>
+      <div id="prayer-extras" hidden></div>
+    </section>
+
+    <section id="tempat" class="section directory">
+      <div class="container">
+        <div class="directory-heading">
+          <div><p class="eyebrow"><svg class="icon i-flower" aria-hidden="true"><use href="/media/icons.svg#flower"/></svg> Leeds &amp; Yorkshire</p><h2 data-en="Find a prayer space">Cari Tempat Salat</h2><p data-en="Find mosques, prayer rooms, and multifaith spaces in Leeds and across Yorkshire.">Temukan masjid, ruang salat, dan ruang lintas iman di Leeds dan sekitarnya.</p></div>
+          <button class="button button-outline" id="open-suggestion" type="button"><span data-en="Suggest a place">Usulkan tempat</span><span aria-hidden="true">＋</span></button>
+        </div>
+        <div class="directory-controls">
+          <div class="filters" id="filters" aria-label="Filter">
+            <button type="button" data-filter="all" aria-pressed="true" data-en="All">Semua</button>
+            <button type="button" data-filter="mosque" aria-pressed="false" data-en="Mosques">Masjid</button>
+            <button type="button" data-filter="prayer" aria-pressed="false" data-en="Prayer rooms">Ruang salat</button>
+            <button type="button" data-filter="quiet" aria-pressed="false" data-en="Quiet & multifaith">Ruang tenang &amp; lintas iman</button>
+          </div>
+          <label class="search"><span class="sr-only" data-en="Search places or cities">Cari tempat atau kota</span>
+            <svg class="icon i-search" aria-hidden="true"><use href="/media/icons.svg#search"/></svg><input id="place-search" type="search" placeholder="Cari tempat atau kota" data-placeholder-en="Search places or cities">
+          </label>
+        </div>
+        <div class="directory-layout">
+          <div id="place-list" class="place-list" aria-live="polite"></div>
+          <div id="map" class="map" role="region" aria-label="Peta tempat salat"></div>
+        </div>
+        <p class="source-note" data-en="Pin locations are approximate. Check the venue’s website for access and opening hours before travelling.">Titik di peta adalah perkiraan. Cek situs pengelola untuk aturan akses dan jam buka sebelum berangkat.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <dialog id="suggestion" aria-labelledby="suggestion-title">
+    <div class="dialog-heading"><h3 id="suggestion-title" data-en="Suggest a prayer space">Usulkan Tempat Salat</h3><button type="button" id="close-suggestion" aria-label="Tutup" data-aria-en="Close">×</button></div>
+    <form id="suggestion-form">
+      <label><span data-en="Venue name">Nama tempat</span><input name="venue" required maxlength="100"></label>
+      <label><span data-en="Address or city">Alamat atau kota</span><input name="location" required maxlength="160"></label>
+      <label><span data-en="Access details or official link (optional)">Info akses atau tautan resmi (opsional)</span><textarea name="details" rows="3" maxlength="500"></textarea></label>
+      <button class="button button-green" type="submit"><span data-en="Prepare suggestion">Siapkan usulan</span><span class="out-arrow" aria-hidden="true"></span></button>
+    </form>
+    <div id="suggestion-result" class="form-result" hidden></div>
+  </dialog>
+  <noscript><p class="state">Untuk peta dan formulir, aktifkan JavaScript. <a href="https://leedsgrandmosque.com/prayer-times/">Lihat jadwal salat</a> · <a href="https://ig.me/m/kibar.leeds">Hubungi KIBAR Leeds</a></p></noscript>
+</body>
+</html>

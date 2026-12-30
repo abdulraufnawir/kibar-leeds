@@ -8,17 +8,23 @@ let ticket;
 let booking;
 let editing = false;
 let loading = true;
-const atVenue = new URLSearchParams(location.search).has('checkin');
+import {eventLabel,calendarLink} from './programme.js';
+let info;
+
 const t = (id, en) => english ? en : id;
 try { english = localStorage.getItem('kibar-language') === 'en'; } catch {}
-const privateKey = new URLSearchParams(location.hash.slice(1)).get('ticket');
-try { ticket = privateKey || localStorage.getItem(storageKey); } catch { ticket = privateKey; }
-if (!ticket || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(ticket)) ticket = crypto.randomUUID();
-try { localStorage.setItem(storageKey, ticket); } catch {}
-const ticketURL = new URL(location.pathname, location.origin);
-ticketURL.hash = 'ticket=' + ticket;
-el('ticket').href = ticketURL.href;
-
+function selectTicket(day){
+  const params=new URLSearchParams(location.hash.slice(1));
+  const legacy=day==='2026-12-18';
+  const key=legacy?storageKey:storageKey+'-'+day;
+  let supplied=params.get('day')===day||(!params.has('day')&&legacy)?params.get('ticket'):null;
+  try{ticket=supplied||localStorage.getItem(key)}catch{ticket=supplied}
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(ticket)) ticket=crypto.randomUUID();
+  try{localStorage.setItem(key,ticket)}catch{}
+  ticketURL.hash='day='+day+'&ticket='+ticket;
+  el('ticket').href=ticketURL.href;
+}
+const ticketURL=new URL(location.pathname,location.origin);
 function render() {
   document.documentElement.lang = english ? 'en' : 'id';
   for (const [node, original] of translations) node.textContent = english ? node.dataset.en : original;
@@ -28,19 +34,46 @@ function render() {
   el('heading').textContent = editing
     ? t('Ubah pendaftaran', 'Edit registration')
     : booking ? t('Tiket saya', 'My ticket')
-    : atVenue ? t('Daftar hadir', 'Event check-in') : t('Daftar acara', 'Event registration');
+    : t('Daftar acara', 'Event registration');
   form.hidden = loading || (!!booking && !editing);
   el('dashboard').hidden = loading || !booking || editing;
-  el('save').textContent = editing ? t('Simpan perubahan','Save changes') : atVenue ? t('Catat kehadiran','Check in') : t('Daftar','Register');
+  el('save').textContent = editing ? t('Simpan perubahan','Save changes') : t('Daftar','Register');
   el('discard').hidden = !editing;
   el('loading').hidden = !loading;
   el('less').setAttribute('aria-label', t('Kurangi peserta','Decrease group size'));
   el('more').setAttribute('aria-label', t('Tambah peserta','Increase group size'));
+  if(info){
+    const event=info.event;
+    el('notice').textContent=eventLabel(event,english);
+    const date=document.querySelector('.event-date time');
+    date.dateTime=event.day+'T13:00';
+    date.querySelector('span').textContent=new Date(event.day+'T12:00Z').toLocaleDateString(english?'en-GB':'id-ID',{dateStyle:'full',timeZone:'Europe/London'})+' · 13:00';
+    el('calendar').hidden=event.state!=='open';
+    el('calendar').href=calendarLink(event.day);
+    el('calendar').download='KIBAR.ics';
+    if(info.join){el('pass-join').href=info.join;el('pass-join').hidden=false}
+    if(event.state!=='open' && !booking){
+      form.hidden=true;
+      el('heading').textContent=t('Pendaftaran ditutup','Registration closed');
+    }
+  }
   if (!booking) return;
+  el('check').hidden=!!booking.present || ['past','cancelled'].includes(info.event.state);
+  el('arrival-code').textContent=booking.code;
+  if(window.qrcode && !el('check').hidden){
+    const qr=window.qrcode(0,'M');
+    qr.addData(location.origin+'/insights.html#arrival='+booking.code);
+    qr.make();
+    const image=new Image();
+    image.src=qr.createDataURL(4,16);image.alt='QR · '+booking.code;
+    el('arrival-code').append(image);
+  }
+  el('edit').hidden=!!booking.present || info.event.state!=='open';
+  el('cancel').hidden=!!booking.present || info.event.state==='past';
   el('guest-name').textContent = booking.name;
   el('summary').textContent = booking.guests;
   el('status').textContent = booking.present ? t('Kehadiran tercatat','Checked in') : t('Terdaftar','Registered');
-  el('check').hidden = Boolean(booking.present);
+  if(info.event.state==='cancelled')el('status').textContent=t('Acara dibatalkan','Event cancelled');
 }
 
 async function sync(method, data) {
@@ -50,10 +83,22 @@ async function sync(method, data) {
   el('retry').hidden = true;
   el('loading').hidden = !loading;
   try {
+    if(method==='GET'){
+      const meta=await fetch('/api/community');
+      if(!meta.ok)throw Error();
+      info=await meta.json();
+      selectTicket(info.event.day);
+    }
     const response = await fetch(endpoint, {
       method, signal: AbortSignal.timeout(12000), headers: {Authorization: 'Bearer ' + ticket, 'Content-Type':'application/json'},
-      body: data ? JSON.stringify(data) : undefined,
+      body: method==="GET" ? undefined : JSON.stringify({...data,day:info.event.day}),
     });
+    if(response.status===409){
+      editing=false;
+      await sync('GET');
+      el('feedback').textContent=t('Status berubah. Periksa kembali tiket.','Status changed. Please review your ticket.');
+      return;
+    }
     if (!response.ok) throw new Error();
     booking = await response.json();
     editing = false;
@@ -67,6 +112,9 @@ async function sync(method, data) {
     el('feedback').textContent = t('Gagal menghubungi server. Silakan coba lagi.', 'Could not reach the server. Please try again.');
   } finally { controls.forEach(button => button.disabled = false); }
 }
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden && !loading && booking && !editing)sync('GET');
+});
 el('retry').onclick = () => sync('GET');
 el('less').onclick = () => el('guests').stepDown();
 el('more').onclick = () => el('guests').stepUp();
@@ -87,13 +135,13 @@ form.onsubmit = event => {
   event.preventDefault();
   const name = form.elements.name.value.trim();
   if (!name) { form.elements.name.focus(); return; }
-  sync('PUT', {name,guests:form.elements.guests.valueAsNumber,present:booking ? Boolean(booking.present) : atVenue});
+  sync('PUT', {name,guests:form.elements.guests.valueAsNumber,welcome:form.elements.welcome.checked});
 };
 el('edit').onclick = () => {
-  editing = true; form.elements.name.value = booking.name; form.elements.guests.value = booking.guests;
+  editing = true; form.elements.welcome.checked=!!booking.welcome; form.elements.name.value = booking.name; form.elements.guests.value = booking.guests;
   render(); form.elements.name.focus();
 };
-el('check').onclick = () => sync('PUT',{...booking,present:true});
+
 el('cancel').onclick = () => {
   if (confirm(t('Batalkan pendaftaran Jum’at Berkah?', 'Cancel your Jum’at Berkah registration?'))) sync('DELETE');
 };
@@ -104,11 +152,3 @@ el('lang').onclick = () => {
 };
 render();
 sync('GET');
-if (window.qrcode) {
-  const qr = window.qrcode(0,'M');
-  qr.addData(new URL(location.pathname + '?checkin=1',location.origin).href);
-  qr.make();
-  const image = document.createElement('img');
-  image.src = qr.createDataURL(5,20); image.alt = 'QR · Jum’at Berkah';
-  el('qr').append(image);
-}

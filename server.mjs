@@ -1,5 +1,5 @@
 import { serveTile } from './map.mjs';
-import { eventBooking } from './event.mjs';
+import { community } from './community.mjs';
 import { execFile } from 'node:child_process';
 import { createServer } from 'node:http';
 import { createReadStream } from 'node:fs';
@@ -73,10 +73,9 @@ function json(response, status, body) {
 }
 
 createServer(async (request, response) => {
-  if (request.url?.split('?')[0] === '/api/events/jumat-berkah/booking') {
-    try { await eventBooking(request, response); }
-    catch { json(response, 500, null); }
-    return;
+  const route = request.url?.split('?')[0];
+  if (['/api/community','/api/organiser','/api/events/jumat-berkah/booking'].includes(route)) {
+    return community(request,response,route,json);
   }
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     response.writeHead(405, { Allow: 'GET, HEAD' }).end();
